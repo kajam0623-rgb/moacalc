@@ -5014,12 +5014,31 @@ function cpMid(m, f) {
    2026-11-05: 날짜별 탄생화 366쪽(flower-MMDD, 본문 중앙값 1,437자)도 구글 전용 noindex — 9/11 이후 구글 노출 0, 얇은 틀 비율 낮추기
    2026-11-11: 구글 색인 10쪽·14일 노출 5. 같은 틀로 찍은 년생별 운세 60·월력 36·신살 낱쪽·달별(birth) 쪽도 구글 전용 noindex(사용자 승인, 네이버 유지) */
 const LOW_INDEX = /^(tti-pair-|tarot-(cups|pentacles|swords|wands)-|flower-\d{4}\.html$|newyear-\d{4}\.html$|manse-\d{4}-\d{2}\.html$|sinsal-[a-z0-9-]+\.html$|birth-\d+\.html$)/;
+/* 네이버 쇼핑 커넥트(2026-11-22): 제목·h1 에 맞는 낱말이 있으면 수수료 높은 순 최대 2개. 쿠팡 배너를 다 넣은 뒤에 끼워 쿠팡 자리는 그대로.
+   세 번째 소제목 앞(셋 안 되면 본문 끝, 맨 아래 쿠팡 배너 위). <!--cp--> 로 감싸 lastmod 해시에서 뺀다. 링크만 바꿀 땐 naver.json */
+const NV = JSON.parse(fs.readFileSync(path.join(DIR, "naver.json"), "utf8"));
+function nvPlace(h) {
+  const t = ((h.match(/<title>([^<]*)/) || [])[1] || "") + " " + ((h.match(/<h1[^>]*>([\s\S]*?)<\/h1>/) || [])[1] || "").replace(/<[^>]+>/g, "");
+  const xs = NV.links.filter(l => l.words.some(w => t.includes(w))).slice(0, 2);
+  if (!xs.length) return h;
+  const box = `<!--cp--><aside class="nvb" aria-label="광고"><strong>네이버에서 바로 보기</strong><ul>${xs.map(l => `<li><a href="${esc(l.href)}" target="_blank" rel="sponsored nofollow noopener">${esc(l.label)}</a> <span>${l.price.toLocaleString("ko-KR")}원대</span></li>`).join("")}</ul></aside>`
+    + `<style>.nvb{margin:24px 0;padding:14px 16px;border:1px solid rgba(128,128,128,.35);border-radius:12px}.nvb ul{margin:8px 0 0;padding-left:20px}.nvb li{margin:6px 0}.nvb span{opacity:.7;font-size:.85em}</style><!--/cp-->`;
+  const a = h.indexOf('<main id="main">'), z = h.indexOf("</main>");
+  if (a < 0 || z < 0) return h;
+  const hs = [...h.slice(a, z).matchAll(/<h2[ >]/g)];
+  const bottom = h.lastIndexOf('<!--cp--><aside class="cpb" aria-label="광고">', z);
+  const at = hs.length >= 3 ? a + hs[2].index : bottom > a ? bottom : z;
+  h = h.slice(0, at) + box + h.slice(at);
+  return h.includes("제공받습니다.</p><!--/cp-->")
+    ? h.replace("제공받습니다.</p><!--/cp-->", "제공받습니다. " + NV.disclosure + "</p><!--/cp-->")
+    : h.replace('<main id="main">', `<main id="main"><!--cp--><p class="cpx">${NV.disclosure}</p><!--/cp-->`);
+}
 function placeAds() {
   for (const f of fs.readdirSync(OUT)) { if (!f.endsWith(".html") || !LOW_INDEX.test(f)) continue;
     const p = path.join(OUT, f), h = fs.readFileSync(p, "utf8");
     if (!/<meta name="(robots|googlebot)"/.test(h.slice(0, h.indexOf("</head>")))) fs.writeFileSync(p, h.replace("</head>", '<meta name="googlebot" content="noindex, follow">\n</head>')); }
   const AD = ADSENSE_CLIENT ? `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}" crossorigin="anonymous"></script>` : "";
-  let on = 0, off = 0, thinOff = 0;
+  let on = 0, off = 0, thinOff = 0, nvOn = 0;
   for (const f of fs.readdirSync(OUT)) {
     if (!f.endsWith(".html")) continue;
     const p = path.join(OUT, f), h = fs.readFileSync(p, "utf8");
@@ -5036,9 +5055,12 @@ function placeAds() {
       const a = out.indexOf('<main id="main">') + 16, z = out.indexOf("</main>");
       out = out.slice(0, a) + CP_TOP + CP_BANNER.replace('class="cpb"', 'class="cpb cpt"') + cpMid(out.slice(a, z), f) + CP_BANNER + out.slice(z);
     }
+    out = nvPlace(out);
+    if (out.includes('class="nvb"')) nvOn++;
     fs.writeFileSync(p, out);
     skip ? off++ : on++;
   }
+  console.log("   네이버 쇼핑 커넥트 상자: " + nvOn + "쪽");
   console.log("   광고 로더: " + (on - thinOff) + "쪽에 싣고 " + off + "쪽은 뺌(검색 제외·목록·일기·약관), 본문 " + THIN_AD + "자 미만 " + thinOff + "쪽은 애드센스만 뺌");
 }
 // 애드센스 사전 점검 스킬과 같은 잣대: <main> 본문에서 스크립트·머리·바닥·메뉴·aside 를 빼고 공백 없이 센 글자 수
