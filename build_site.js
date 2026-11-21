@@ -5055,7 +5055,7 @@ function placeAds() {
       const a = out.indexOf('<main id="main">') + 16, z = out.indexOf("</main>");
       out = out.slice(0, a) + CP_TOP + CP_BANNER.replace('class="cpb"', 'class="cpb cpt"') + cpMid(out.slice(a, z), f) + CP_BANNER + out.slice(z);
     }
-    out = nvPlace(out);
+    if (!/^flower-\d{4}\.html$/.test(f)) out = nvPlace(out);   // 날짜별 탄생화 366쪽은 뺀다(사용자 11-22)
     if (out.includes('class="nvb"')) nvOn++;
     fs.writeFileSync(p, out);
     skip ? off++ : on++;
