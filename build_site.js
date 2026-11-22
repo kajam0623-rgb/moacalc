@@ -8,7 +8,14 @@ if (fs.existsSync(OUT)) fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT, { recursive: true });
 
 const DOMAIN = "https://dongnebosal.com"; // 배포 도메인(브랜드명과 일치). 구 gyesangi는 canonical로 통합
-const CONTACT_EMAIL = "kajam0623@gmail.com";  // 바닥글 문의(2026-10-07 사용자 승인). 소개·처리방침 원고에도 같은 주소
+// 바닥글 문의(2026-10-07 사용자 승인). 소개·처리방침 원고에도 같은 주소. 2026-11-22: 파일에 직접 두지 않고 환경 변수 DNBS_CONTACT 에서 읽는다
+// setx 로 넣은 값은 이미 떠 있는 앱·터미널엔 안 보인다 → 윈도면 사용자 환경 변수(레지스트리)에서 한 번 더 읽는다
+if (!process.env.DNBS_CONTACT && process.platform === "win32") try {
+  const m = require("child_process").execFileSync("reg", ["query", "HKCU\\Environment", "/v", "DNBS_CONTACT"], { encoding: "utf8" }).match(/REG_\w+\s+(\S+)/);
+  if (m) process.env.DNBS_CONTACT = m[1];
+} catch (e) {}
+const CONTACT_EMAIL = process.env.DNBS_CONTACT;
+if (!CONTACT_EMAIL || !CONTACT_EMAIL.includes("@")) throw new Error("환경 변수 DNBS_CONTACT(문의 이메일)가 없습니다 — setx DNBS_CONTACT \"주소\" 후 새 터미널");
 // ↓ 승인/발급 후 값만 채우고 `node build_site.js` 재실행하면 전 페이지에 자동 적용됩니다.
 const GSC_VERIFY = "RIS-m_ipKnwt5ve7kht--_MhedXjirSLqlv-JQ0Qvos";      // 구글 서치콘솔 'HTML 태그' 인증코드의 content 값
 const NAVER_VERIFY = "839a2a3a55c3cfa5392e350cbdc1be1a66be45ac";    // 네이버 서치어드바이저 소유확인 메타의 content 값 (dongnebosal.com 등록분)
