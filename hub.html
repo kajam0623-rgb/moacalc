@@ -2120,7 +2120,7 @@
     go.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();clearTimeout(timer);apply();}});}
 
   // 오늘의 행운 아이템(2026-11-22 쿠팡 클릭 늘리기) — 오늘 일진 천간의 오행 색 + EL_GOODS 물건 하나, 날마다 바뀐다. 재미로 보는 추천, 장담 문구 금지
-  function luckyBox(){if(!document.querySelector(".cpx"))return "";
+  function luckyBox(){if(typeof document==="undefined"||!document.querySelector(".cpx"))return "";
     var n=new Date(Date.now()+324e5),p=sjPillars(n.getUTCFullYear(),n.getUTCMonth()+1,n.getUTCDate(),12,0,false),e=SJ_EL[SJ_ES[p.d.s]],xs=EL_GOODS[e];if(!xs)return "";
     var g=xs[(p.d.b+p.d.s)%xs.length],c={목:"초록",화:"빨강",토:"노랑",금:"흰색",수:"검정"}[e];
     return '<div class="lk-box" style="display:flex;gap:12px;align-items:center;margin:16px 0 4px;padding:12px;border:1.5px solid #e6b25a;border-radius:12px;background:rgba(230,178,90,.08)">'+(g[2]?'<img src="'+g[2]+'" alt="'+g[0]+'" width="72" height="72" loading="lazy" decoding="async" style="border-radius:8px;flex:none;background:#fff">':'')+
