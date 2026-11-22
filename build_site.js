@@ -5000,7 +5000,8 @@ function cpMid(m, f) {
     at.push(i);
   }
   // 사용자 2026-10-08 "광고를 중간중간 넣어줘" + 2026-10-09 "중간에 하나 더" — 후보 2개마다 하나에 하나 더, 최대 5개(1→1, 2~3→2, 4~5→3, 6~7→4, 8+→5)
-  const n = at.length, k = Math.min(5, Math.floor(n / 2) + 1, n);
+  // 2026-11-22: 배너 클릭률 0.9% — 쪽당 배너를 중간 1개+아래 1개로 줄이고 결과 화면 '행운 아이템' 상자로 옮김(돈길조사 노트북-수익-업그레이드.md 2번)
+  const n = at.length, k = Math.min(1, n);
   const picks = new Set(Array.from({ length: k }, (_, j) => at[Math.floor((j + 1) * n / (k + 1))]));
   const h = parseInt(hash8(f), 16), at2 = [...picks].sort((x, y) => x - y);
   // 하나면 상품 줄, 여럿이면 기획전·상품 줄을 번갈아 — 같은 쪽에서 겹치지 않게 시작 위치를 민다
@@ -5053,7 +5054,7 @@ function placeAds() {
       if ((out.match(/<main id="main">/g) || []).length !== 1 || (out.match(/<\/main>/g) || []).length !== 1) throw new Error("쿠팡 배너: main 이 하나가 아님 " + f);
       // 위에도 하나(사용자 2026-10-08 "상단에도 배너 하나") — 문구 바로 밑. 한 쪽에 위·아래 두 개까지
       const a = out.indexOf('<main id="main">') + 16, z = out.indexOf("</main>");
-      out = out.slice(0, a) + CP_TOP + CP_BANNER.replace('class="cpb"', 'class="cpb cpt"') + cpMid(out.slice(a, z), f) + CP_BANNER + out.slice(z);
+      out = out.slice(0, a) + CP_TOP + cpMid(out.slice(a, z), f) + CP_BANNER + out.slice(z);
     }
     if (!/^flower-\d{4}\.html$/.test(f)) out = nvPlace(out);   // 날짜별 탄생화 366쪽은 뺀다(사용자 11-22)
     if (out.includes('class="nvb"')) nvOn++;

@@ -2119,7 +2119,14 @@
     go.addEventListener("click",function(){clearTimeout(timer);apply();});
     go.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();clearTimeout(timer);apply();}});}
 
-  function shareBtn(){return '<div class="sh-acts"><button type="button" class="save-btn">이미지 저장</button><button type="button" class="share-btn">내 결과 보내기</button><button type="button" class="inv-btn">친구도 보게 하기</button></div>'+
+  // 오늘의 행운 아이템(2026-11-22 쿠팡 클릭 늘리기) — 오늘 일진 천간의 오행 색 + EL_GOODS 물건 하나, 날마다 바뀐다. 재미로 보는 추천, 장담 문구 금지
+  function luckyBox(){if(!document.querySelector(".cpx"))return "";
+    var n=new Date(Date.now()+324e5),p=sjPillars(n.getUTCFullYear(),n.getUTCMonth()+1,n.getUTCDate(),12,0,false),e=SJ_EL[SJ_ES[p.d.s]],xs=EL_GOODS[e];if(!xs)return "";
+    var g=xs[(p.d.b+p.d.s)%xs.length],c={목:"초록",화:"빨강",토:"노랑",금:"흰색",수:"검정"}[e];
+    return '<div class="lk-box" style="display:flex;gap:12px;align-items:center;margin:16px 0 4px;padding:12px;border:1.5px solid #e6b25a;border-radius:12px;background:rgba(230,178,90,.08)">'+(g[2]?'<img src="'+g[2]+'" alt="'+g[0]+'" width="72" height="72" loading="lazy" decoding="async" style="border-radius:8px;flex:none;background:#fff">':'')+
+      '<div style="min-width:0;font-size:14px;line-height:1.55"><b style="display:block;font-size:15px">오늘의 행운 색 '+c+' · 행운 아이템 '+g[0]+'</b><span style="font-size:12px;opacity:.75">오늘 일진의 '+e+' 기운으로 고른 재미로 보는 추천이에요. 내일은 바뀌어요.</span>'+
+      '<a href="https://link.coupang.com/a/'+g[1]+'" target="_blank" rel="sponsored nofollow noopener" referrerpolicy="unsafe-url" onclick="try{navigator.sendBeacon(&quot;/api/hit&quot;,JSON.stringify({e:&quot;lucky_click&quot;}))}catch(x){}" style="display:inline-block;margin-top:6px;padding:7px 12px;border-radius:999px;background:#E6B25A;color:#1b1406;font-weight:800;text-decoration:none">쿠팡에서 '+g[0]+' 보기 →</a></div></div>';}
+  function shareBtn(){return luckyBox()+'<div class="sh-acts"><button type="button" class="save-btn">이미지 저장</button><button type="button" class="share-btn">내 결과 보내기</button><button type="button" class="inv-btn">친구도 보게 하기</button></div>'+
     '<p class="ss-acts-n">‘내 결과 보내기’는 내 결과를, ‘친구도 보게 하기’는 친구가 자기 운세를 보는 링크만 보내요.</p>';}
   // 캔버스는 자동 줄바꿈이 없다. 폭을 넘기기 직전 어절에서 끊어 줄 배열로 돌려준다
   function wrapText(ctx,text,maxW){
@@ -2319,7 +2326,7 @@
   function sjDedupe(root){if(!root||typeof document==="undefined")return;
     var KEYS=["적어 두","문서로","글로 남","몫","역할을 나눠","비상금","저축","쉬는 날","잠을 지키","한 번 더 따져","하루 묵혀","하룻밤","손실 한도","보증"],seen={},cnt={};
     var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null,false),t,L=[];while((t=w.nextNode()))L.push(t);
-    L.forEach(function(t){var pe=t.parentElement;if(!pe||pe.closest("h3,summary,.fold-lab,.fold-key,.note,.gh-note,.tail,.sj-confirm,.sj-warn,.ss-traits,.yr-h,.sj-goods,.sh-acts"))return;
+    L.forEach(function(t){var pe=t.parentElement;if(!pe||pe.closest("h3,summary,.fold-lab,.fold-key,.note,.gh-note,.tail,.sj-confirm,.sj-warn,.ss-traits,.yr-h,.sj-goods,.sh-acts,.lk-box"))return;
       var parts=t.nodeValue.split(/(?<=[.!?])\s+/),out=[],ch=false;
       var drop=false,DEM=/^(그|그러면|그래야|그렇게|이렇게|그 덕|그만큼|그러니)\s/;
       parts.forEach(function(x){if(drop&&DEM.test(x.trim())){ch=true;return;}drop=false;var n=x.replace(/[^가-힣]/g,"");if(n.length<12){out.push(x);return;}
@@ -4262,7 +4269,7 @@
       var tarotTail={tool:"tarot",intro:"패 풀이를 듣고 더 궁금한 게 있나요?<br>어떤 내용이에요?",first:(TN2[topic.k]||[]).map(function(k){return "t_"+k;}).concat(["adv"]),pool:tpool};
       blocks.push('<div class="tail-wrap fold-skip" id="tailbox"></div>');
       blocks.push('<p class="note">타로 풀이는 재미와 참고를 위한 것입니다. 돈·건강·법률에 관한 결정은 전문가와 상의하세요.</p>'+
-        '<div class="bs-opts"><span class="bs-opt save-btn" role="button" tabindex="0">이미지로 저장</span><span class="bs-opt share-btn" role="button" tabindex="0">결과 공유하기</span><span class="bs-opt" id="tr-again" role="button" tabindex="0">다른 고민 물어보기</span></div>');
+        luckyBox()+'<div class="bs-opts"><span class="bs-opt save-btn" role="button" tabindex="0">이미지로 저장</span><span class="bs-opt share-btn" role="button" tabindex="0">결과 공유하기</span><span class="bs-opt" id="tr-again" role="button" tabindex="0">다른 고민 물어보기</span></div>');
       rd.innerHTML=blocks.map(function(x){return '<div class="tr-blk">'+x+'</div>';}).join("");
       plainWords(rd);foldAll(rd,{open:1});   // 종합·사주 대조도 같은 접이식으로
       // 한 덩어리씩 천천히 띄운다. 애니메이션이 돌지 않는 환경(백그라운드 탭)에서 숨은 채 남지 않게 끝나면 클래스를 걷는다
