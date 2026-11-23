@@ -2127,7 +2127,8 @@
       '<div style="min-width:0;font-size:14px;line-height:1.55"><b style="display:block;font-size:15px">오늘의 행운 색 '+c+' · 행운 아이템 '+g[0]+'</b><span style="font-size:12px;opacity:.75">오늘 일진의 '+e+' 기운으로 고른 재미로 보는 추천이에요. 내일은 바뀌어요. 쿠팡 파트너스 활동으로 수수료를 받아요.</span>'+
       '<a href="https://link.coupang.com/a/'+g[1]+'" target="_blank" rel="sponsored nofollow noopener" referrerpolicy="unsafe-url" onclick="try{navigator.sendBeacon(&quot;/api/hit&quot;,JSON.stringify({e:&quot;lucky_click&quot;}))}catch(x){}try{gtag(&quot;event&quot;,&quot;lucky_click&quot;,{color:&quot;'+c+'&quot;,item:&quot;'+g[0]+'&quot;,page:location.pathname})}catch(x){}" style="display:inline-block;margin-top:6px;padding:7px 12px;border-radius:999px;background:#E6B25A;color:#1b1406;font-weight:800;text-decoration:none">쿠팡에서 '+g[0]+' 보기 →</a></div></div>';}
   function shareBtn(){return luckyBox()+'<div class="sh-acts"><button type="button" class="save-btn">이미지 저장</button><button type="button" class="share-btn">내 결과 보내기</button><button type="button" class="inv-btn">친구도 보게 하기</button></div>'+
-    '<p class="ss-acts-n">‘내 결과 보내기’는 내 결과를, ‘친구도 보게 하기’는 친구가 자기 운세를 보는 링크만 보내요.</p>';}
+    '<p class="ss-acts-n">‘내 결과 보내기’는 내 결과를, ‘친구도 보게 하기’는 친구가 자기 운세를 보는 링크만 보내요.</p>'+Y27_LINE;}
+  var Y27_LINE='<p class="y27-line" style="margin:14px 0 0;font-size:13.5px;line-height:1.9">2027 미리 보기 · <a href="newyear.html">2027 신년운세</a> · <a href="tojeong.html">2027 토정비결</a> · <a href="samjae.html">2027 삼재띠</a> · <a href="newyear.html#by-year">내 년생 운세</a></p>';
   // 캔버스는 자동 줄바꿈이 없다. 폭을 넘기기 직전 어절에서 끊어 줄 배열로 돌려준다
   function wrapText(ctx,text,maxW){
     var words=String(text).split(" "),lines=[],cur="";
@@ -4269,7 +4270,7 @@
       var tarotTail={tool:"tarot",intro:"패 풀이를 듣고 더 궁금한 게 있나요?<br>어떤 내용이에요?",first:(TN2[topic.k]||[]).map(function(k){return "t_"+k;}).concat(["adv"]),pool:tpool};
       blocks.push('<div class="tail-wrap fold-skip" id="tailbox"></div>');
       blocks.push('<p class="note">타로 풀이는 재미와 참고를 위한 것입니다. 돈·건강·법률에 관한 결정은 전문가와 상의하세요.</p>'+
-        luckyBox()+'<div class="bs-opts"><span class="bs-opt save-btn" role="button" tabindex="0">이미지로 저장</span><span class="bs-opt share-btn" role="button" tabindex="0">결과 공유하기</span><span class="bs-opt" id="tr-again" role="button" tabindex="0">다른 고민 물어보기</span></div>');
+        luckyBox()+'<div class="bs-opts"><span class="bs-opt save-btn" role="button" tabindex="0">이미지로 저장</span><span class="bs-opt share-btn" role="button" tabindex="0">결과 공유하기</span><span class="bs-opt" id="tr-again" role="button" tabindex="0">다른 고민 물어보기</span></div>'+Y27_LINE);
       rd.innerHTML=blocks.map(function(x){return '<div class="tr-blk">'+x+'</div>';}).join("");
       plainWords(rd);foldAll(rd,{open:1});   // 종합·사주 대조도 같은 접이식으로
       // 한 덩어리씩 천천히 띄운다. 애니메이션이 돌지 않는 환경(백그라운드 탭)에서 숨은 채 남지 않게 끝나면 클래스를 걷는다
