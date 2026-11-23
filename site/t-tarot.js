@@ -524,7 +524,7 @@ TOOLS.push({id:"tarot",cat:"재미·운세",icon:"",name:"타로 카드",desc:"�
       var tarotTail={tool:"tarot",intro:"패 풀이를 듣고 더 궁금한 게 있나요?<br>어떤 내용이에요?",first:(TN2[topic.k]||[]).map(function(k){return "t_"+k;}).concat(["adv"]),pool:tpool};
       blocks.push('<div class="tail-wrap fold-skip" id="tailbox"></div>');
       blocks.push('<p class="note">타로 풀이는 재미와 참고를 위한 것입니다. 돈·건강·법률에 관한 결정은 전문가와 상의하세요.</p>'+
-        '<div class="bs-opts"><span class="bs-opt save-btn" role="button" tabindex="0">이미지로 저장</span><span class="bs-opt share-btn" role="button" tabindex="0">결과 공유하기</span><span class="bs-opt" id="tr-again" role="button" tabindex="0">다른 고민 물어보기</span></div>');
+        luckyBox()+'<div class="bs-opts"><span class="bs-opt save-btn" role="button" tabindex="0">이미지로 저장</span><span class="bs-opt share-btn" role="button" tabindex="0">결과 공유하기</span><span class="bs-opt" id="tr-again" role="button" tabindex="0">다른 고민 물어보기</span></div>'+Y27_LINE);
       rd.innerHTML=blocks.map(function(x){return '<div class="tr-blk">'+x+'</div>';}).join("");
       plainWords(rd);foldAll(rd,{open:1});   // 종합·사주 대조도 같은 접이식으로
       // 한 덩어리씩 천천히 띄운다. 애니메이션이 돌지 않는 환경(백그라운드 탭)에서 숨은 채 남지 않게 끝나면 클래스를 걷는다

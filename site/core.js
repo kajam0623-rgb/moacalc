@@ -1774,8 +1774,16 @@ var num=function(s){return Number(String(s).replace(/[^0-9.]/g,""))||0;};
     go.addEventListener("click",function(){clearTimeout(timer);apply();});
     go.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();clearTimeout(timer);apply();}});}
 
-  function shareBtn(){return '<div class="sh-acts"><button type="button" class="save-btn">이미지 저장</button><button type="button" class="share-btn">내 결과 보내기</button><button type="button" class="inv-btn">친구도 보게 하기</button></div>'+
-    '<p class="ss-acts-n">‘내 결과 보내기’는 내 결과를, ‘친구도 보게 하기’는 친구가 자기 운세를 보는 링크만 보내요.</p>';}
+  // 오늘의 행운 아이템(2026-11-22 쿠팡 클릭 늘리기) — 오늘 일진 천간의 오행 색 + EL_GOODS 물건 하나, 날마다 바뀐다. 재미로 보는 추천, 장담 문구 금지
+  function luckyBox(){if(typeof document==="undefined"||!document.querySelector(".cpx"))return "";
+    var n=new Date(Date.now()+324e5),p=sjPillars(n.getUTCFullYear(),n.getUTCMonth()+1,n.getUTCDate(),12,0,false),e=SJ_EL[SJ_ES[p.d.s]],xs=EL_GOODS[e];if(!xs)return "";
+    var g=xs[(p.d.b+p.d.s)%xs.length],c={목:"초록",화:"빨강",토:"노랑",금:"흰색",수:"검정"}[e];
+    return '<div class="lk-box" style="display:flex;gap:12px;align-items:center;margin:16px 0 4px;padding:12px;border:1.5px solid #e6b25a;border-radius:12px;background:rgba(230,178,90,.08)">'+(g[2]?'<img src="'+g[2]+'" alt="'+g[0]+'" width="72" height="72" loading="lazy" decoding="async" style="border-radius:8px;flex:none;background:#fff">':'')+
+      '<div style="min-width:0;font-size:14px;line-height:1.55"><b style="display:block;font-size:15px">오늘의 행운 색 '+c+' · 행운 아이템 '+g[0]+'</b><span style="font-size:12px;opacity:.75">오늘 일진의 '+e+' 기운으로 고른 재미로 보는 추천이에요. 내일은 바뀌어요. 쿠팡 파트너스 활동으로 수수료를 받아요.</span>'+
+      '<a href="https://link.coupang.com/a/'+g[1]+'" target="_blank" rel="sponsored nofollow noopener" referrerpolicy="unsafe-url" onclick="try{navigator.sendBeacon(&quot;/api/hit&quot;,JSON.stringify({e:&quot;lucky_click&quot;}))}catch(x){}try{gtag(&quot;event&quot;,&quot;lucky_click&quot;,{color:&quot;'+c+'&quot;,item:&quot;'+g[0]+'&quot;,page:location.pathname})}catch(x){}" style="display:inline-block;margin-top:6px;padding:7px 12px;border-radius:999px;background:#E6B25A;color:#1b1406;font-weight:800;text-decoration:none">쿠팡에서 '+g[0]+' 보기 →</a></div></div>';}
+  function shareBtn(){return luckyBox()+'<div class="sh-acts"><button type="button" class="save-btn">이미지 저장</button><button type="button" class="share-btn">내 결과 보내기</button><button type="button" class="inv-btn">친구도 보게 하기</button></div>'+
+    '<p class="ss-acts-n">‘내 결과 보내기’는 내 결과를, ‘친구도 보게 하기’는 친구가 자기 운세를 보는 링크만 보내요.</p>'+Y27_LINE;}
+  var Y27_LINE='<p class="y27-line" style="margin:14px 0 0;font-size:13.5px;line-height:1.9">2027 미리 보기 · <a href="newyear.html">2027 신년운세</a> · <a href="tojeong.html">2027 토정비결</a> · <a href="samjae.html">2027 삼재띠</a> · <a href="newyear.html#by-year">내 년생 운세</a></p>';
   // 캔버스는 자동 줄바꿈이 없다. 폭을 넘기기 직전 어절에서 끊어 줄 배열로 돌려준다
   function wrapText(ctx,text,maxW){
     var words=String(text).split(" "),lines=[],cur="";
@@ -1974,7 +1982,7 @@ var num=function(s){return Number(String(s).replace(/[^0-9.]/g,""))||0;};
   function sjDedupe(root){if(!root||typeof document==="undefined")return;
     var KEYS=["적어 두","문서로","글로 남","몫","역할을 나눠","비상금","저축","쉬는 날","잠을 지키","한 번 더 따져","하루 묵혀","하룻밤","손실 한도","보증"],seen={},cnt={};
     var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null,false),t,L=[];while((t=w.nextNode()))L.push(t);
-    L.forEach(function(t){var pe=t.parentElement;if(!pe||pe.closest("h3,summary,.fold-lab,.fold-key,.note,.gh-note,.tail,.sj-confirm,.sj-warn,.ss-traits,.yr-h,.sj-goods,.sh-acts"))return;
+    L.forEach(function(t){var pe=t.parentElement;if(!pe||pe.closest("h3,summary,.fold-lab,.fold-key,.note,.gh-note,.tail,.sj-confirm,.sj-warn,.ss-traits,.yr-h,.sj-goods,.sh-acts,.lk-box"))return;
       var parts=t.nodeValue.split(/(?<=[.!?])\s+/),out=[],ch=false;
       var drop=false,DEM=/^(그|그러면|그래야|그렇게|이렇게|그 덕|그만큼|그러니)\s/;
       parts.forEach(function(x){if(drop&&DEM.test(x.trim())){ch=true;return;}drop=false;var n=x.replace(/[^가-힣]/g,"");if(n.length<12){out.push(x);return;}
