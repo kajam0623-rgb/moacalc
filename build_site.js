@@ -3923,6 +3923,8 @@ const DREAM_ITEM = {}; DREAM.forEach(c => c.items.forEach(e => { DREAM_ITEM[e.k]
 const DREAM_DEEP_K = new Set(DREAM_DEEP.map(d => d.k));
 const dreamItemUrl = k => DREAM_DEEP_K.has(k) ? `dream-${k}.html` : `dream-${DREAM_ITEM[k].cat.id}.html#${k}`;
 const dreamImgAlt = d => `${d.kw} 해몽 — ${DREAM_MORE[d.k].imgAlt} | 동네보살`;
+// 꿈 쪽 잠자리 물건 칸(2026-11-28): 꿈 쪽 28일 조회 2,538·쿠팡 클릭 9(맨 아래 가전 줄뿐) → 꿈을 읽는 사람에게 맞는 잠자리 물건. 링크는 잠자리 풍수 칸·EL_GOODS 것 재사용. <!--cp--> 로 lastmod 해시 밖
+const DREAM_SLEEP = `<!--cp-->` + cpSec("꿈이 잦은 밤엔, 잠자리부터", "꿈을 자주 꾸고 자다 자주 깬다면 빛, 건조한 공기, 베개 높이처럼 손쉽게 바꿀 수 있는 것부터 바꿔 보세요.", [["암막 커튼", "h6CCtPgtFY", "https://t1a.coupangcdn.com/thumbnails/remote/212x212ex/image/retail/images/6599491629301926-4d334e81-2396-4f5e-a2cd-d16ad0e64ca5.jpg"], ["가습기", "h6e5IzYRbw", "https://thumbnail3.coupangcdn.com/thumbnails/remote/212x212ex/image/retail/images/323618008542155-4fc1aca1-01d2-410e-a476-9abb9c4030b6.jpg"], ["경추 베개", "h6CwMZEUjA", "https://t1c.coupangcdn.com/thumbnails/remote/212x212ex/image/vendor_inventory/c160/f05775ed7cf3cb2a5664eb0eea01d282e91a02cbd34ee189be59a9d674b4.jpg"]]) + `<!--/cp-->`;
 function dreamDeepPage(d) {
   const x = DREAM_MORE[d.k] || {}, e = DREAM_ITEM[d.k]; if (!e) throw new Error("꿈 항목 없음: " + d.k);
   const url = `${DOMAIN}/dream-${d.k}.html`;
@@ -3939,6 +3941,7 @@ ${(x.extra || []).map(([h, t]) => `<section class="guide"><h2>${esc(h)}</h2><div
 ${x.old ? `<section class="guide"><h2>옛 해몽에서는</h2><div class="intro" style="margin-top:0">${para(x.old)}</div></section>` : ""}
 ${x.sci ? `<section class="guide"><h2>연구로 보면</h2><div class="intro" style="margin-top:0">${para(x.sci)}</div></section>` : ""}
 <section class="guide"><h2>이 꿈을 꾼 날 해 볼 일</h2><ul>${d.tips.map(t => `<li>${esc(t)}</li>`).join("")}</ul></section>
+${DREAM_SLEEP}
 <section class="faq"><h2>자주 묻는 질문</h2>${d.faq.concat(x.faq || []).map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}</section>
 ${x.src ? `<section class="guide"><h2>참고한 자료</h2><ol style="padding-left:20px;font-size:14px;line-height:1.7">${x.src.map(([t, u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join("")}</ol></section>` : ""}
 <section class="guide"><h2>함께 보는 꿈</h2><div class="sibs">${d.rel.map(k => `<a href="${dreamItemUrl(k)}">${esc(DREAM_ITEM[k].title)}</a>`).join("")}${DREAM_DEEP.map((_, j) => DREAM_DEEP[(DREAM_DEEP.indexOf(d) + 1 + j) % DREAM_DEEP.length]).filter(x => x.k !== d.k && !d.rel.includes(x.k)).slice(0, 6).map(x => `<a href="dream-${x.k}.html">${esc(x.kw)}</a>`).join("")}</div></section>
