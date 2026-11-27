@@ -15,7 +15,34 @@
 <div class="toolhero"><img src="img/tool/h-lunar.webp" alt="음력 양력 변환" width="1000" height="667" fetchpriority="high" decoding="async" onerror="this.closest('.toolhero').remove()"><img class="th-bosal" src="img/bosal/scroll.webp" alt="" aria-hidden="true" decoding="async" onerror="this.remove()"><div class="cap"><h1>음력 양력 변환</h1><div class="tl">양력↔음력 날짜 변환</div></div></div>
 
 
-<div class="card tool" id="tool"></div>
+<div class="card tool" id="tool"></div><!--cp--><style>.fb{margin:2em 0 1.2em;padding:18px 20px;border:1px solid rgba(128,128,128,.35);border-radius:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.fb[hidden]{display:none}.fb-q{margin:0!important;font-weight:700}.fb-btns{display:flex;gap:8px;flex-wrap:wrap}.fb button{font:inherit;font-size:15px;padding:8px 16px;border-radius:999px;border:1px solid rgba(128,128,128,.45);background:transparent;color:inherit;cursor:pointer}.fb button[data-v="yes"]{border-color:#C9962F;color:#C9962F;font-weight:700}.fb-r button{font-size:14px;padding:7px 14px}.fb button[data-s],.fb-go{border:1px solid #C9962F;color:#C9962F;font-weight:700;padding:8px 16px;border-radius:999px;font-size:15px;text-decoration:none}</style><div class="fb" data-fb hidden><p class="fb-q">이 풀이가 도움이 됐나요?</p><div class="fb-btns"><button type="button" data-v="yes">도움됐어요</button><button type="button" data-v="no">아쉬워요</button></div></div><script>(function () {
+  var b = document.querySelector('[data-fb]'); if (!b) return;
+  var p = location.pathname, k = 'fb:' + p, d = null;
+  try { d = localStorage.getItem(k); } catch (e) {}
+  var R = [['lack', '정보가 부족해요'], ['wrong', '내용이 틀렸어요'], ['off', '찾던 내용이 아니에요'], ['hard', '읽기 어려워요']];
+  function ev(n) { if (window.gtag) gtag('event', n, { page_path: p }); }
+  function save(v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function thanks(extra) { b.innerHTML = '<p class="fb-q">알려 줘서 고마워요.</p>' + (extra || ''); }
+  if (d) return thanks();
+  b.addEventListener('click', function (e) {
+    var t = e.target.closest('button'); if (!t) return;
+    if (t.hasAttribute('data-s')) {
+      ev('helpful_share');
+      if (navigator.share) navigator.share({ title: document.title, url: location.href }).catch(function () {});
+      else if (navigator.clipboard) navigator.clipboard.writeText(location.href).then(function () { t.textContent = '주소를 복사했어요'; });
+      return;
+    }
+    var r = t.getAttribute('data-r');
+    if (r) {
+      ev('helpful_no_' + r); save('no_' + r);
+      return thanks(r === 'off' ? '<div class="fb-btns"><a class="fb-go" href="/">다른 글 보러 가기</a></div>' : '');
+    }
+    var v = t.getAttribute('data-v'); if (!v) return;
+    ev('helpful_' + v); save(v);
+    if (v === 'yes') return thanks(navigator.share || navigator.clipboard ? '<div class="fb-btns"><button type="button" data-s>이 글 공유하기</button></div>' : '');
+    b.innerHTML = '<p class="fb-q">어떤 점이 아쉬웠나요?</p><div class="fb-btns fb-r">' + R.map(function (x) { return '<button type="button" data-r="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>';
+  });
+})();</script><!--/cp--><script>(function(){var t=document.getElementById("tool"),b=document.querySelector("[data-fb]");if(!t||!b)return;function c(){if(t.querySelector(".sh-acts,.bs-opts")){b.hidden=false;o.disconnect();}}var o=new MutationObserver(c);o.observe(t,{childList:true,subtree:true});c();})()</script>
 <div class="tags"><span>#음력 양력 변환</span><span>#음력 생일 양력</span><span>#윤달</span><span>#음력 달력</span></div>
 
 <div class="intro"><p style="margin-bottom:10px">음력은 달이 차고 기우는 주기로 달을 나눈 달력입니다. 달이 한 바퀴 도는 데 평균 29.5일쯤 걸려서 음력의 한 달은 29일 아니면 30일이고, 열두 달을 모아도 354일 안팎이라 양력 1년보다 11일쯤 짧습니다.</p><p style="margin-bottom:10px">이 차이가 쌓이면 계절이 어긋나기 때문에 몇 해에 한 번씩 같은 달을 한 번 더 넣습니다. 이것이 <b>윤달</b>입니다. 대략 19년에 일곱 번 들어가고, 최근에는 2020년 윤4월, 2023년 윤2월, 2025년 윤6월이 있었으며 다음은 2028년 윤5월입니다. 어느 달 뒤에 윤달이 붙는지는 절기 가운데 중기가 들지 않는 달로 정합니다.</p><p style="margin-bottom:10px">그래서 <b>음력 생일은 해마다 양력 날짜가 바뀝니다.</b> 음력 3월 15일생이라면 양력으로 2025년에는 4월 12일, 2026년에는 5월 1일, 2027년에는 4월 21일이 생일입니다. 설날과 추석처럼 음력으로 지내는 명절도 같은 이유로 해마다 날짜가 움직입니다.</p><p style="margin-bottom:10px">사주를 볼 때도 이 변환이 먼저입니다. 동네보살의 <a href="saju.html">사주팔자</a>와 <a href="manse.html">만세력</a>은 양력 생년월일을 받습니다. 음력 생일만 안다면 여기서 양력으로 바꾼 뒤 넣으세요. 사주의 달은 음력 달이 아니라 절기로 나뉘므로, 음력 날짜를 그대로 넣으면 월주가 틀어질 수 있습니다.</p></div>

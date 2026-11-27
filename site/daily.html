@@ -21,7 +21,34 @@
 <div class="intro"><p style="margin-bottom:10px">날짜마다 열두 띠와 열두 별자리의 하루를 한 쪽에 모았습니다. 띠별 운세는 그날 일진으로, 별자리 운세는 그날 낮 12시 달의 자리로 계산해 점수와 총운·재물·애정·조언을 붙였습니다.</p><p style="margin-bottom:10px">생년월일로 보는 개인 운세는 <a href="todayfortune.html">오늘의 운세</a>에서, 하루 앞은 <a href="tomorrow.html">내일의 운세</a>에서 볼 수 있습니다.</p></div><div id="daily-sv"><section class="guide"><h2>오늘의 띠별·별자리 운세</h2><p>날짜별 운세를 불러오지 못했습니다. <a href="zodiacfortune.html">띠별 운세</a>나 <a href="horoscope.html">별자리 운세</a>에서 오늘 운세를 보세요.</p></section></div><section class="guide"><h2>함께 보기</h2><div class="sibs"><a href="todayfortune.html">오늘의 운세</a><a href="tomorrow.html">내일의 운세</a><a href="zodiacfortune.html">띠별 운세</a><a href="horoscope.html">별자리 운세</a><a href="weekly.html">주간 운세</a><a href="monthly.html">이달의 운세</a></div></section>
 
 
-<section class="faq"><h2>자주 묻는 질문</h2><details><summary>날짜별 운세는 언제 새로 올라오나요?</summary><p>매일 한국 시각 0시에 그날 쪽이 새로 열립니다. 내일 쪽은 하루 먼저 열려 있고, 지난 30일 쪽은 그대로 남아 있어 날짜를 눌러 다시 볼 수 있습니다.</p></details><details><summary>날짜별 운세는 어떻게 계산하나요?</summary><p>띠별 운세는 그날 일진(그날의 간지)과 띠가 맺는 관계로, 별자리 운세는 그날 낮 12시 달의 자리와 별자리의 관계로 계산합니다. 같은 날짜면 언제 열어도 같은 글이 나옵니다.</p></details><details><summary>내 생년월일로 보려면 어떻게 하나요?</summary><p>띠와 별자리는 같은 해·같은 별자리 사람 모두의 공통 흐름입니다. 생년월일로 보는 개인 운세는 오늘의 운세에서 볼 수 있습니다.</p></details></section>
+<!--cp--><style>.fb{margin:2em 0 1.2em;padding:18px 20px;border:1px solid rgba(128,128,128,.35);border-radius:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.fb[hidden]{display:none}.fb-q{margin:0!important;font-weight:700}.fb-btns{display:flex;gap:8px;flex-wrap:wrap}.fb button{font:inherit;font-size:15px;padding:8px 16px;border-radius:999px;border:1px solid rgba(128,128,128,.45);background:transparent;color:inherit;cursor:pointer}.fb button[data-v="yes"]{border-color:#C9962F;color:#C9962F;font-weight:700}.fb-r button{font-size:14px;padding:7px 14px}.fb button[data-s],.fb-go{border:1px solid #C9962F;color:#C9962F;font-weight:700;padding:8px 16px;border-radius:999px;font-size:15px;text-decoration:none}</style><div class="fb" data-fb><p class="fb-q">이 글이 도움이 됐나요?</p><div class="fb-btns"><button type="button" data-v="yes">도움됐어요</button><button type="button" data-v="no">아쉬워요</button></div></div><script>(function () {
+  var b = document.querySelector('[data-fb]'); if (!b) return;
+  var p = location.pathname, k = 'fb:' + p, d = null;
+  try { d = localStorage.getItem(k); } catch (e) {}
+  var R = [['lack', '정보가 부족해요'], ['wrong', '내용이 틀렸어요'], ['off', '찾던 내용이 아니에요'], ['hard', '읽기 어려워요']];
+  function ev(n) { if (window.gtag) gtag('event', n, { page_path: p }); }
+  function save(v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function thanks(extra) { b.innerHTML = '<p class="fb-q">알려 줘서 고마워요.</p>' + (extra || ''); }
+  if (d) return thanks();
+  b.addEventListener('click', function (e) {
+    var t = e.target.closest('button'); if (!t) return;
+    if (t.hasAttribute('data-s')) {
+      ev('helpful_share');
+      if (navigator.share) navigator.share({ title: document.title, url: location.href }).catch(function () {});
+      else if (navigator.clipboard) navigator.clipboard.writeText(location.href).then(function () { t.textContent = '주소를 복사했어요'; });
+      return;
+    }
+    var r = t.getAttribute('data-r');
+    if (r) {
+      ev('helpful_no_' + r); save('no_' + r);
+      return thanks(r === 'off' ? '<div class="fb-btns"><a class="fb-go" href="/">다른 글 보러 가기</a></div>' : '');
+    }
+    var v = t.getAttribute('data-v'); if (!v) return;
+    ev('helpful_' + v); save(v);
+    if (v === 'yes') return thanks(navigator.share || navigator.clipboard ? '<div class="fb-btns"><button type="button" data-s>이 글 공유하기</button></div>' : '');
+    b.innerHTML = '<p class="fb-q">어떤 점이 아쉬웠나요?</p><div class="fb-btns fb-r">' + R.map(function (x) { return '<button type="button" data-r="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>';
+  });
+})();</script><!--/cp--><section class="faq"><h2>자주 묻는 질문</h2><details><summary>날짜별 운세는 언제 새로 올라오나요?</summary><p>매일 한국 시각 0시에 그날 쪽이 새로 열립니다. 내일 쪽은 하루 먼저 열려 있고, 지난 30일 쪽은 그대로 남아 있어 날짜를 눌러 다시 볼 수 있습니다.</p></details><details><summary>날짜별 운세는 어떻게 계산하나요?</summary><p>띠별 운세는 그날 일진(그날의 간지)과 띠가 맺는 관계로, 별자리 운세는 그날 낮 12시 달의 자리와 별자리의 관계로 계산합니다. 같은 날짜면 언제 열어도 같은 글이 나옵니다.</p></details><details><summary>내 생년월일로 보려면 어떻게 하나요?</summary><p>띠와 별자리는 같은 해·같은 별자리 사람 모두의 공통 흐름입니다. 생년월일로 보는 개인 운세는 오늘의 운세에서 볼 수 있습니다.</p></details></section>
 <section class="guide"><h2>운세 더 보기</h2><div class="sibs"><a href="tti.html">띠 순서·띠 계산기</a><a href="newyear.html">2027 신년운세</a><a href="tti2027.html">2027년 띠별 운세</a><a href="tti-color.html">띠 색깔</a><a href="newyear.html#by-year">년생별 2027 운세</a><a href="samjae.html">삼재 계산기</a><a href="tojeong.html">2027 토정비결</a><a href="column-zodiac-2027.html">2027 정미년 한눈에</a><a href="zodiacfortune.html">띠별 운세</a><a href="calendar-2027.html">2027년 달력</a></div></section>
 
 <!--cp--><aside class="cpb cpmid cpr" aria-label="광고"><span class="cpl">쿠팡 이번 주 인기 상품</span><div><a href="https://link.coupang.com/a/hF4paFqAEM" target="_blank" rel="sponsored nofollow noopener" referrerpolicy="unsafe-url"><img src="https://image13.coupangcdn.com/image/affiliate/banner/25c4d9ef8646b008b5c561d55079836a@2x.jpg" width="120" height="240" alt="Apple 맥북 에어 13 M5칩, 실버, 16GB, 512GB" loading="lazy"></a><a href="https://link.coupang.com/a/hF4ijapnAy" target="_blank" rel="sponsored nofollow noopener" referrerpolicy="unsafe-url"><img src="https://img3c.coupangcdn.com/image/affiliate/banner/17fe0af128ff768c4b7ad60678375255@2x.jpg" width="120" height="240" alt="삼성전자 갤럭시 탭 S12 Ultra, 256GB, Wi-Fi" loading="lazy"></a><a href="https://link.coupang.com/a/hF4iFWRmPA" target="_blank" rel="sponsored nofollow noopener" referrerpolicy="unsafe-url"><img src="https://image4.coupangcdn.com/image/affiliate/banner/a10b2664e7ec4aec867fde17d6bbea2e@2x.jpg" width="120" height="240" alt="삼성전자 Galaxy Z Fold8 자급제, 그라파이트, 256GB" loading="lazy"></a></div></aside><!--/cp--><!--cp--><aside class="cpb" aria-label="광고"><a class="cpw" href="https://link.coupang.com/a/hFE5DWGG1k" target="_blank" rel="sponsored nofollow noopener" referrerpolicy="unsafe-url"><img src="https://ads-partners.coupang.com/banners/1036898?trackingCode=AF7904756&amp;subId=&amp;traceId=V0-301-5f9bd61900e673c0-I1036898&amp;w=728&amp;h=90" width="728" height="90" alt="쿠팡 로켓 가전/디지털" loading="lazy"></a><a class="cpm" href="https://link.coupang.com/a/hFFbBDIsJF" target="_blank" rel="sponsored nofollow noopener" referrerpolicy="unsafe-url"><img src="https://ads-partners.coupang.com/banners/1036987?trackingCode=AF7904756&amp;subId=&amp;traceId=V0-301-5f9bd61900e673c0-I1036987&amp;w=320&amp;h=100" width="320" height="100" alt="쿠팡 로켓 가전/디지털" loading="lazy"></a></aside><!--/cp--></main>

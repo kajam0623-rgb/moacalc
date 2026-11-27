@@ -15,7 +15,34 @@
 <div class="toolhero"><img src="img/tool/h-gunghap.webp" alt="궁합 보기" width="1000" height="667" fetchpriority="high" decoding="async" onerror="this.closest('.toolhero').remove()"><img class="th-bosal" src="img/bosal/heart.webp" alt="" aria-hidden="true" decoding="async" onerror="this.remove()"><div class="cap"><h1>궁합 보기</h1><div class="tl">사주 오행·합충 궁합</div></div></div>
 
 <div class="trust"><span>결제·가입 없음</span><span>생일은 서버로 안 보냄</span><span>같은 생일·같은 날 = 같은 결과</span><span>사람이 쓴 풀이</span></div>
-<div class="card tool" id="tool"></div>
+<div class="card tool" id="tool"></div><!--cp--><style>.fb{margin:2em 0 1.2em;padding:18px 20px;border:1px solid rgba(128,128,128,.35);border-radius:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.fb[hidden]{display:none}.fb-q{margin:0!important;font-weight:700}.fb-btns{display:flex;gap:8px;flex-wrap:wrap}.fb button{font:inherit;font-size:15px;padding:8px 16px;border-radius:999px;border:1px solid rgba(128,128,128,.45);background:transparent;color:inherit;cursor:pointer}.fb button[data-v="yes"]{border-color:#C9962F;color:#C9962F;font-weight:700}.fb-r button{font-size:14px;padding:7px 14px}.fb button[data-s],.fb-go{border:1px solid #C9962F;color:#C9962F;font-weight:700;padding:8px 16px;border-radius:999px;font-size:15px;text-decoration:none}</style><div class="fb" data-fb hidden><p class="fb-q">이 풀이가 도움이 됐나요?</p><div class="fb-btns"><button type="button" data-v="yes">도움됐어요</button><button type="button" data-v="no">아쉬워요</button></div></div><script>(function () {
+  var b = document.querySelector('[data-fb]'); if (!b) return;
+  var p = location.pathname, k = 'fb:' + p, d = null;
+  try { d = localStorage.getItem(k); } catch (e) {}
+  var R = [['lack', '정보가 부족해요'], ['wrong', '내용이 틀렸어요'], ['off', '찾던 내용이 아니에요'], ['hard', '읽기 어려워요']];
+  function ev(n) { if (window.gtag) gtag('event', n, { page_path: p }); }
+  function save(v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function thanks(extra) { b.innerHTML = '<p class="fb-q">알려 줘서 고마워요.</p>' + (extra || ''); }
+  if (d) return thanks();
+  b.addEventListener('click', function (e) {
+    var t = e.target.closest('button'); if (!t) return;
+    if (t.hasAttribute('data-s')) {
+      ev('helpful_share');
+      if (navigator.share) navigator.share({ title: document.title, url: location.href }).catch(function () {});
+      else if (navigator.clipboard) navigator.clipboard.writeText(location.href).then(function () { t.textContent = '주소를 복사했어요'; });
+      return;
+    }
+    var r = t.getAttribute('data-r');
+    if (r) {
+      ev('helpful_no_' + r); save('no_' + r);
+      return thanks(r === 'off' ? '<div class="fb-btns"><a class="fb-go" href="/">다른 글 보러 가기</a></div>' : '');
+    }
+    var v = t.getAttribute('data-v'); if (!v) return;
+    ev('helpful_' + v); save(v);
+    if (v === 'yes') return thanks(navigator.share || navigator.clipboard ? '<div class="fb-btns"><button type="button" data-s>이 글 공유하기</button></div>' : '');
+    b.innerHTML = '<p class="fb-q">어떤 점이 아쉬웠나요?</p><div class="fb-btns fb-r">' + R.map(function (x) { return '<button type="button" data-r="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>';
+  });
+})();</script><!--/cp--><script>(function(){var t=document.getElementById("tool"),b=document.querySelector("[data-fb]");if(!t||!b)return;function c(){if(t.querySelector(".sh-acts,.bs-opts")){b.hidden=false;o.disconnect();}}var o=new MutationObserver(c);o.observe(t,{childList:true,subtree:true});c();})()</script>
 <div class="tags"><span>#궁합 보기</span><span>#사주 궁합</span><span>#무료 궁합</span><span>#띠 궁합</span></div>
 <section class="guide"><h2>다른 방법으로 보는 궁합</h2><div class="sibs"><a href="love.html">오늘의 연애운</a><a href="mbti.html">MBTI 궁합</a><a href="tti-gunghap.html">띠 궁합</a><a href="namematch.html">이름 궁합</a><a href="stargunghap.html">별자리 궁합</a></div></section>
 <div class="intro"><p style="margin-bottom:10px">사주 궁합은 두 사람의 명식을 겹쳐 어떤 기운이 맞물리는지 보는 것입니다. 단순히 띠만 맞춰보는 것과는 깊이가 다릅니다. 이 계산기는 네 가지 축으로 봅니다.</p><p style="margin-bottom:10px">첫째 <b>일간 관계</b>입니다. 일간은 사주에서 '나 자신'을 뜻하는 글자라 두 사람의 일간이 어떤 관계인지가 가장 중요합니다. 갑기·을경·병신·정임·무계처럼 짝을 이루는 <b>천간합</b>이면 명리에서 가장 강한 끌림으로 봅니다. 둘째 <b>띠(연지)의 삼합·육합·충</b>, 셋째 <b>배우자궁(일지)</b>의 관계, 넷째 서로 부족한 <b>오행을 채워주는지</b>입니다.</p><p style="margin-bottom:10px">점수가 낮다고 안 될 인연이라는 뜻은 아닙니다. 부딪히기 쉬운 지점이 어디인지 미리 아는 지도에 가깝습니다. 충이 있는 관계는 자극이 강한 대신 생활 패턴 조율이 관건입니다.</p></div>

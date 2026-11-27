@@ -15,7 +15,34 @@
 <div class="toolhero"><img src="img/tool/h-saju.webp" alt="사주팔자 만세력" width="1000" height="667" fetchpriority="high" decoding="async" onerror="this.closest('.toolhero').remove()"><img class="th-bosal" src="img/bosal/magnifier.webp" alt="" aria-hidden="true" decoding="async" onerror="this.remove()"><div class="cap"><h1>사주팔자 만세력</h1><div class="tl">오행·십성·대운</div></div></div>
 
 <div class="trust"><span>결제·가입 없음</span><span>생일은 서버로 안 보냄</span><span>같은 생일·같은 날 = 같은 결과</span><span>사람이 쓴 풀이</span></div>
-<div class="card tool" id="tool"></div>
+<div class="card tool" id="tool"></div><!--cp--><style>.fb{margin:2em 0 1.2em;padding:18px 20px;border:1px solid rgba(128,128,128,.35);border-radius:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.fb[hidden]{display:none}.fb-q{margin:0!important;font-weight:700}.fb-btns{display:flex;gap:8px;flex-wrap:wrap}.fb button{font:inherit;font-size:15px;padding:8px 16px;border-radius:999px;border:1px solid rgba(128,128,128,.45);background:transparent;color:inherit;cursor:pointer}.fb button[data-v="yes"]{border-color:#C9962F;color:#C9962F;font-weight:700}.fb-r button{font-size:14px;padding:7px 14px}.fb button[data-s],.fb-go{border:1px solid #C9962F;color:#C9962F;font-weight:700;padding:8px 16px;border-radius:999px;font-size:15px;text-decoration:none}</style><div class="fb" data-fb hidden><p class="fb-q">이 풀이가 도움이 됐나요?</p><div class="fb-btns"><button type="button" data-v="yes">도움됐어요</button><button type="button" data-v="no">아쉬워요</button></div></div><script>(function () {
+  var b = document.querySelector('[data-fb]'); if (!b) return;
+  var p = location.pathname, k = 'fb:' + p, d = null;
+  try { d = localStorage.getItem(k); } catch (e) {}
+  var R = [['lack', '정보가 부족해요'], ['wrong', '내용이 틀렸어요'], ['off', '찾던 내용이 아니에요'], ['hard', '읽기 어려워요']];
+  function ev(n) { if (window.gtag) gtag('event', n, { page_path: p }); }
+  function save(v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function thanks(extra) { b.innerHTML = '<p class="fb-q">알려 줘서 고마워요.</p>' + (extra || ''); }
+  if (d) return thanks();
+  b.addEventListener('click', function (e) {
+    var t = e.target.closest('button'); if (!t) return;
+    if (t.hasAttribute('data-s')) {
+      ev('helpful_share');
+      if (navigator.share) navigator.share({ title: document.title, url: location.href }).catch(function () {});
+      else if (navigator.clipboard) navigator.clipboard.writeText(location.href).then(function () { t.textContent = '주소를 복사했어요'; });
+      return;
+    }
+    var r = t.getAttribute('data-r');
+    if (r) {
+      ev('helpful_no_' + r); save('no_' + r);
+      return thanks(r === 'off' ? '<div class="fb-btns"><a class="fb-go" href="/">다른 글 보러 가기</a></div>' : '');
+    }
+    var v = t.getAttribute('data-v'); if (!v) return;
+    ev('helpful_' + v); save(v);
+    if (v === 'yes') return thanks(navigator.share || navigator.clipboard ? '<div class="fb-btns"><button type="button" data-s>이 글 공유하기</button></div>' : '');
+    b.innerHTML = '<p class="fb-q">어떤 점이 아쉬웠나요?</p><div class="fb-btns fb-r">' + R.map(function (x) { return '<button type="button" data-r="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>';
+  });
+})();</script><!--/cp--><script>(function(){var t=document.getElementById("tool"),b=document.querySelector("[data-fb]");if(!t||!b)return;function c(){if(t.querySelector(".sh-acts,.bs-opts")){b.hidden=false;o.disconnect();}}var o=new MutationObserver(c);o.observe(t,{childList:true,subtree:true});c();})()</script>
 <div class="tags"><span>#무료 사주</span><span>#사주팔자</span><span>#만세력</span><span>#신강 신약</span><span>#용신 찾기</span><span>#격국</span><span>#신살</span><span>#십이운성</span><span>#오행 분석</span><span>#십성 대운</span></div>
 <section class="guide"><h2>일간별로 자세히 보기</h2><p style="color:var(--muted);font-size:13px;margin:0 0 10px">사주 여덟 글자 중 나 자신에 해당하는 글자입니다.</p><div class="sibs"><a href="ilgan-gap.html">갑목 일간</a><a href="ilgan-eul.html">을목 일간</a><a href="ilgan-byeong.html">병화 일간</a><a href="ilgan-jeong.html">정화 일간</a><a href="ilgan-mu.html">무토 일간</a><a href="ilgan-gi.html">기토 일간</a><a href="ilgan-gyeong.html">경금 일간</a><a href="ilgan-sin.html">신금 일간</a><a href="ilgan-im.html">임수 일간</a><a href="ilgan-gye.html">계수 일간</a></div></section><section class="guide"><h2>십성별로 자세히 보기</h2><p style="color:var(--muted);font-size:13px;margin:0 0 10px">일간과 다른 글자의 관계가 만드는 열 가지 성격입니다.</p><div class="sibs"><a href="sipseong-bigyeon.html">비견 뜻</a><a href="sipseong-geopjae.html">겁재 뜻</a><a href="sipseong-siksin.html">식신 뜻</a><a href="sipseong-sanggwan.html">상관 뜻</a><a href="sipseong-pyeonjae.html">편재 뜻</a><a href="sipseong-jeongjae.html">정재 뜻</a><a href="sipseong-pyeongwan.html">편관 뜻</a><a href="sipseong-jeonggwan.html">정관 뜻</a><a href="sipseong-pyeonin.html">편인 뜻</a><a href="sipseong-jeongin.html">정인 뜻</a></div></section><section class="guide"><h2>부족한 오행 채우기</h2><p style="color:var(--muted);font-size:13px;margin:0 0 10px">결과의 오행 막대에서 비어 있거나 적은 기운을 골라 보세요. 색·숫자·물건으로 채우는 법이 나와요.</p><div class="sibs"><a href="ohaeng-mok.html">목이 부족한 사주</a><a href="ohaeng-hwa.html">화가 부족한 사주</a><a href="ohaeng-to.html">토가 부족한 사주</a><a href="ohaeng-geum.html">금이 부족한 사주</a><a href="ohaeng-su.html">수가 부족한 사주</a></div></section>
 <div class="intro"><p style="margin-bottom:10px">사주팔자는 태어난 연·월·일·시를 각각 천간과 지지 두 글자로 나타낸 여덟 글자입니다. 이 여덟 글자의 오행(목·화·토·금·수) 구성과 서로의 관계를 읽는 것이 명리학입니다.</p><p style="margin-bottom:10px">정확한 명식을 뽑으려면 두 가지가 중요합니다. 첫째, 연주는 1월 1일이 아니라 <b>입춘</b>에 바뀌고 월주는 <b>절기</b>에 따라 바뀝니다. 이 계산기는 태양의 황경을 직접 계산해 절기 시각을 판정하므로 입춘 전후로 태어난 경우에도 정확합니다. 둘째, 우리나라 표준시는 동경 135도 기준이라 실제 태양시보다 약 30분 빠릅니다. 시주를 정확히 세우려면 이 <b>진태양시 보정</b>이 필요합니다.</p><p style="margin-bottom:10px">사주의 주인공은 태어난 날의 천간, 즉 <b>일간</b>입니다. 일간이 나 자신이고 나머지 일곱 글자가 나를 둘러싼 환경입니다. 일간과 다른 글자의 관계를 십성(비견·겁재·식신·상관·편재·정재·편관·정관·편인·정인)이라 부르며, 이것이 재물·직업·인간관계의 성향을 보여줍니다. 여기에 10년 단위로 흐름이 바뀌는 <b>대운</b>을 겹쳐 보면 시기별 운의 방향을 읽을 수 있습니다.</p></div>

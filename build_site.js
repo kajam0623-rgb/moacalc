@@ -5082,6 +5082,35 @@ function mainChars(h) {
     .replace(/<[^>]+>/g, " ").replace(/&[a-z#0-9]+;/gi, "x").replace(/\s+/g, "").length;
 }
 placeAds();
+/* '도움됐어요' 상자(2026-11-27, 백과·마이카·덴탈웹과 같은 fb.js). 글 쪽은 본문 끝(자주 묻는 질문 앞, 없으면 맨 아래 쿠팡 배너 앞),
+   계산기 12쪽은 #tool 바로 아래에 숨겨 두고 결과(공유 버튼)가 나온 뒤에 보인다. <!--cp--> 로 감싸 lastmod 해시에서 뺀다.
+   placeAds 뒤에 넣어 애드센스 '얇은 쪽' 글자 수 판정에도 안 섞인다. 검색 제외(noindex) 쪽·홈은 뺀다 */
+function placeFeedback() {
+  const JS = fs.readFileSync(path.join(DIR, "fb.js"), "utf8").trim();
+  const CSS = '<style>.fb{margin:2em 0 1.2em;padding:18px 20px;border:1px solid rgba(128,128,128,.35);border-radius:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.fb[hidden]{display:none}.fb-q{margin:0!important;font-weight:700}.fb-btns{display:flex;gap:8px;flex-wrap:wrap}.fb button{font:inherit;font-size:15px;padding:8px 16px;border-radius:999px;border:1px solid rgba(128,128,128,.45);background:transparent;color:inherit;cursor:pointer}.fb button[data-v="yes"]{border-color:#C9962F;color:#C9962F;font-weight:700}.fb-r button{font-size:14px;padding:7px 14px}.fb button[data-s],.fb-go{border:1px solid #C9962F;color:#C9962F;font-weight:700;padding:8px 16px;border-radius:999px;font-size:15px;text-decoration:none}</style>';
+  const box = (q, hid) => `<!--cp-->${CSS}<div class="fb" data-fb${hid ? " hidden" : ""}><p class="fb-q">${q}</p><div class="fb-btns"><button type="button" data-v="yes">도움됐어요</button><button type="button" data-v="no">아쉬워요</button></div></div><script>${JS}</script><!--/cp-->`;
+  const SHOW = '<script>(function(){var t=document.getElementById("tool"),b=document.querySelector("[data-fb]");if(!t||!b)return;function c(){if(t.querySelector(".sh-acts,.bs-opts")){b.hidden=false;o.disconnect();}}var o=new MutationObserver(c);o.observe(t,{childList:true,subtree:true});c();})()</script>';
+  let art = 0, tool = 0;
+  for (const f of fs.readdirSync(OUT)) {
+    if (!f.endsWith(".html") || f === "index.html" || f === "404.html") continue;
+    const p = path.join(OUT, f); let h = fs.readFileSync(p, "utf8");
+    if (/<meta name="robots" content="noindex/.test(h.slice(0, h.indexOf("</head>")))) continue;
+    const a = h.indexOf('<main id="main">'), z = h.indexOf("</main>");
+    if (a < 0 || z < 0) continue;
+    if (/mountTool\("[a-z0-9]+","tool"\);<\/script>/.test(h)) {
+      const T = '<div class="card tool" id="tool"></div>', i = h.indexOf(T);
+      if (i < a || i > z) throw new Error("도움됐어요: #tool 자리 못 찾음 " + f);
+      h = h.slice(0, i + T.length) + box("이 풀이가 도움이 됐나요?", true) + SHOW + h.slice(i + T.length); tool++;
+    } else if (h.includes('"@type":"Article"')) {
+      const fq = h.indexOf('<section class="faq">', a), cb = h.lastIndexOf('<!--cp--><aside class="cpb"', z);
+      const at = fq > a && fq < z ? fq : cb > a ? cb : z;
+      h = h.slice(0, at) + box("이 글이 도움이 됐나요?", false) + h.slice(at); art++;
+    } else continue;
+    fs.writeFileSync(p, h);
+  }
+  console.log("   도움됐어요 상자: 글 " + art + "쪽 · 계산기 결과 " + tool + "쪽");
+}
+placeFeedback();
 /* 2026-11-09 구글 Discover·검색 큰 그림 허용. 구글 문서: max-image-preview:large 가 없으면 Discover 카드가 작은 그림으로만 나간다.
    robots 메타가 이미 있는 쪽(noindex 등)은 건드리지 않는다. googlebot noindex(LOW_INDEX)는 placeAds 가 먼저 붙였다 */
 { let n = 0;

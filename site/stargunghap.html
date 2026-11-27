@@ -15,7 +15,34 @@
 <div class="toolhero"><img src="img/tool/h-stargunghap.webp" alt="별자리 궁합" width="1000" height="667" fetchpriority="high" decoding="async" onerror="this.closest('.toolhero').remove()"><img class="th-bosal" src="img/bosal/phone.webp" alt="" aria-hidden="true" decoding="async" onerror="this.remove()"><div class="cap"><h1>별자리 궁합</h1><div class="tl">12별자리 커플 궁합</div></div></div>
 
 <div class="trust"><span>결제·가입 없음</span><span>생일은 서버로 안 보냄</span><span>같은 생일·같은 날 = 같은 결과</span><span>사람이 쓴 풀이</span></div>
-<div class="card tool" id="tool"></div>
+<div class="card tool" id="tool"></div><!--cp--><style>.fb{margin:2em 0 1.2em;padding:18px 20px;border:1px solid rgba(128,128,128,.35);border-radius:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.fb[hidden]{display:none}.fb-q{margin:0!important;font-weight:700}.fb-btns{display:flex;gap:8px;flex-wrap:wrap}.fb button{font:inherit;font-size:15px;padding:8px 16px;border-radius:999px;border:1px solid rgba(128,128,128,.45);background:transparent;color:inherit;cursor:pointer}.fb button[data-v="yes"]{border-color:#C9962F;color:#C9962F;font-weight:700}.fb-r button{font-size:14px;padding:7px 14px}.fb button[data-s],.fb-go{border:1px solid #C9962F;color:#C9962F;font-weight:700;padding:8px 16px;border-radius:999px;font-size:15px;text-decoration:none}</style><div class="fb" data-fb hidden><p class="fb-q">이 풀이가 도움이 됐나요?</p><div class="fb-btns"><button type="button" data-v="yes">도움됐어요</button><button type="button" data-v="no">아쉬워요</button></div></div><script>(function () {
+  var b = document.querySelector('[data-fb]'); if (!b) return;
+  var p = location.pathname, k = 'fb:' + p, d = null;
+  try { d = localStorage.getItem(k); } catch (e) {}
+  var R = [['lack', '정보가 부족해요'], ['wrong', '내용이 틀렸어요'], ['off', '찾던 내용이 아니에요'], ['hard', '읽기 어려워요']];
+  function ev(n) { if (window.gtag) gtag('event', n, { page_path: p }); }
+  function save(v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function thanks(extra) { b.innerHTML = '<p class="fb-q">알려 줘서 고마워요.</p>' + (extra || ''); }
+  if (d) return thanks();
+  b.addEventListener('click', function (e) {
+    var t = e.target.closest('button'); if (!t) return;
+    if (t.hasAttribute('data-s')) {
+      ev('helpful_share');
+      if (navigator.share) navigator.share({ title: document.title, url: location.href }).catch(function () {});
+      else if (navigator.clipboard) navigator.clipboard.writeText(location.href).then(function () { t.textContent = '주소를 복사했어요'; });
+      return;
+    }
+    var r = t.getAttribute('data-r');
+    if (r) {
+      ev('helpful_no_' + r); save('no_' + r);
+      return thanks(r === 'off' ? '<div class="fb-btns"><a class="fb-go" href="/">다른 글 보러 가기</a></div>' : '');
+    }
+    var v = t.getAttribute('data-v'); if (!v) return;
+    ev('helpful_' + v); save(v);
+    if (v === 'yes') return thanks(navigator.share || navigator.clipboard ? '<div class="fb-btns"><button type="button" data-s>이 글 공유하기</button></div>' : '');
+    b.innerHTML = '<p class="fb-q">어떤 점이 아쉬웠나요?</p><div class="fb-btns fb-r">' + R.map(function (x) { return '<button type="button" data-r="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>';
+  });
+})();</script><!--/cp--><script>(function(){var t=document.getElementById("tool"),b=document.querySelector("[data-fb]");if(!t||!b)return;function c(){if(t.querySelector(".sh-acts,.bs-opts")){b.hidden=false;o.disconnect();}}var o=new MutationObserver(c);o.observe(t,{childList:true,subtree:true});c();})()</script>
 <div class="tags"><span>#별자리 궁합</span><span>#별자리 커플 궁합</span><span>#12별자리 궁합</span><span>#별자리 궁합표</span><span>#무료 별자리 궁합</span></div>
 
 <div class="intro"><p style="margin-bottom:10px">별자리 궁합의 첫 번째 축은 <b>원소</b>입니다. 12별자리는 불(양자리·사자·궁수), 흙(황소·처녀·염소), 공기(쌍둥이·천칭·물병), 물(게·전갈·물고기) 네 원소로 나뉩니다. 같은 원소끼리는 말이 통하고, 불-공기·흙-물처럼 서로를 키워주는 조합은 다른 방식으로 같은 방향을 봅니다. 반대로 불-물, 흙-공기는 기질의 전제가 달라 조율이 필요합니다.</p><p style="margin-bottom:10px">두 번째 축은 <b>황도 위의 각도</b>입니다. 두 별자리가 120° 떨어진 트라인이면 같은 원소의 순풍이고, 60° 섹스타일은 친구 같은 편안함, 90° 스퀘어는 마찰을 통해 성장하는 관계, 180° 오포지션은 서로의 거울이 되는 관계입니다.</p><p style="margin-bottom:10px">세 번째 축은 <b>수호성</b>입니다. 각 별자리를 다스리는 행성(화성·금성·수성·달·태양·목성·토성)이 상대 원소와 결이 맞으면, 시간이 지날수록 편해지는 조합으로 봅니다. 이 계산기는 세 축을 40:40:20으로 종합해 점수를 냅니다.</p></div>
