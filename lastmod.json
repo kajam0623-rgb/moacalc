@@ -1808,8 +1808,8 @@
   "d": "2026-10-13"
  },
  "dream-animal.html": {
-  "h": "490cd697",
-  "d": "2026-10-13"
+  "h": "aa2e3161",
+  "d": "2026-11-28"
  },
  "dream-people.html": {
   "h": "bc86f288",
@@ -1820,8 +1820,8 @@
   "d": "2026-10-13"
  },
  "dream-action.html": {
-  "h": "95aff2b9",
-  "d": "2026-10-13"
+  "h": "2a8e6d73",
+  "d": "2026-11-28"
  },
  "dream-nature.html": {
   "h": "f46c314f",
@@ -1836,8 +1836,8 @@
   "d": "2026-10-13"
  },
  "dream-money.html": {
-  "h": "0a7f6f65",
-  "d": "2026-10-13"
+  "h": "606bcca5",
+  "d": "2026-11-28"
  },
  "dream-food.html": {
   "h": "c1181024",
@@ -2740,24 +2740,24 @@
   "d": "2026-10-24"
  },
  "dream-animal-crocodile.html": {
-  "h": "ed160442",
-  "d": "2026-11-11"
+  "h": "2f14d50b",
+  "d": "2026-11-28"
  },
  "dream-action-kissing.html": {
-  "h": "08ee6514",
-  "d": "2026-11-11"
+  "h": "02e34044",
+  "d": "2026-11-28"
  },
  "dream-animal-rat.html": {
-  "h": "42e51ff3",
-  "d": "2026-11-11"
+  "h": "86df0684",
+  "d": "2026-11-28"
  },
  "dream-death-funeral.html": {
-  "h": "456fb04d",
-  "d": "2026-11-11"
+  "h": "c826efe0",
+  "d": "2026-11-28"
  },
  "dream-waterfire-flood.html": {
-  "h": "72f12e17",
-  "d": "2026-11-11"
+  "h": "a1ec7e67",
+  "d": "2026-11-28"
  },
  "lucky.html": {
   "h": "92b60911",
@@ -4532,8 +4532,8 @@
   "d": "2026-11-18"
  },
  "dream-nature-snow.html": {
-  "h": "358f93af",
-  "d": "2026-11-11"
+  "h": "2bd26ff8",
+  "d": "2026-11-28"
  },
  "column-taegeuk-gwiin-ilju.html": {
   "h": "a5ca8d8b",
@@ -4614,5 +4614,25 @@
  "column-tti-fortune-how.html": {
   "h": "730e3be2",
   "d": "2026-11-18"
+ },
+ "dream-animal-turtle.html": {
+  "h": "7d97d0bb",
+  "d": "2026-11-28"
+ },
+ "dream-animal-frog.html": {
+  "h": "a650b3b8",
+  "d": "2026-11-28"
+ },
+ "dream-animal-bee.html": {
+  "h": "fd5b44de",
+  "d": "2026-11-28"
+ },
+ "dream-money-shoes.html": {
+  "h": "5699282f",
+  "d": "2026-11-28"
+ },
+ "dream-action-swimming.html": {
+  "h": "7399bcaf",
+  "d": "2026-11-28"
  }
 }
