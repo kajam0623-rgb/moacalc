@@ -1598,5 +1598,9 @@ t("일주 페이지가 SJ_UN_DESC(보살말투)를 쓰지 않는다", /ilju[\s\S
   const C = require("./tools/sajucheck/render.js").ctx, PF = { age: 40, str: "mid", G: { 인성: 1 }, ax: [0], kw: {} };
   t("조립: 빠진 문장은 주제 한도를 쓰지 않는다", C.sjFit("<p>망설이는 날엔 할 일을 적어 두세요. 오늘 할 일을 적어 보세요. 그러면 마음이 편해져요.</p>", PF), "<p>오늘 할 일을 적어 보세요. 그러면 마음이 편해져요.</p>");
 }
+// 공신력(2026-11-28): 글 쪽 스키마는 날짜 유무와 상관없이 작성 주체·발행일·수정일을, 참고 문헌은 화면 칸과 citation 을 같이 싣는다
+{ const RF = require("./content_refs.js"), all = Object.values(RF).flat();
+  t("공신력: seoPage 가 모든 글 쪽에 작성 주체(편집팀→소개)·발행일·수정일 자리를 넣고, 꿈 깊이 쪽도 글 스키마를 갖는다", [bs.includes("ld.author = EDITOR;"), bs.includes("ld.dateModified = `@@MOD:${page}|"), bs.includes('"@type": "Article", headline: d.title'), bs.includes("replace(/@@MOD:[^@|]*\\|?([^@]*)@@/g")].join(","), "true,true,true,true");
+  t("공신력: 참고 문헌(content_refs.js)은 https 주소·제목·기관이 다 있고, 화면 칸(refSection)과 citation 이 같은 목록에서 나온다", [all.length >= 25, all.every(x => /^https:\/\//.test(x.url) && x.t && x.org), bs.includes("const refsHtml = own.length ? \"\" : refSection(cite);"), bs.includes("ld.citation = cite.map(")].join(","), "true,true,true,true"); }
 console.log("\n결과: " + pass + " 통과 / " + fail + " 실패");
 process.exit(fail ? 1 : 0);

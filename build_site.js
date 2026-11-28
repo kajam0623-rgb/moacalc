@@ -1486,6 +1486,28 @@ const crumbLd = rows => '<script type="application/ld+json">'+JSON.stringify({
 })+'</script>';
 
 // 개별 페이지 공통 셸 — toolPage와 같은 레이아웃을 쓰되 본문이 원고다
+// 공신력(2026-11-28): 글 쪽마다 작성 주체·참고 문헌. 문헌은 content_refs.js(주소·제목을 원문에서 확인한 것만)
+const EDITOR = {"@type":"Organization",name:"동네보살 편집팀",url:DOMAIN+"/about.html"};
+const REFS = require("./content_refs.js");
+const refGroup = p => {
+  if (/^(ilju|ilgan)-|^gapja/.test(p)) return "cheongan";
+  if (/^sipseong-/.test(p)) return "sipseong";
+  if (/^sinsal/.test(p)) return "sinsal";
+  if (/^ohaeng-|^mujae-/.test(p)) return "ohaeng";
+  if (/^manse|^calendar|^lunar|^ilji|^sonless/.test(p)) return "manse";
+  if (/^(tti|zodiac-|tti2027|samjae|newyear-)/.test(p)) return "tti";
+  if (/^star-|^horoscope|^stargunghap/.test(p)) return "star";
+  if (/^tarot/.test(p)) return "tarot";
+  if (/^flower|^birth/.test(p)) return "flower";
+  if (/^dream/.test(p)) return "dream";
+  if (/^(saju|concept-|learn|dict|gunghap|todayfortune|newyear|tojeong)/.test(p)) return "saju";
+  return "";
+};
+// 본문 '참고한 자료' 칸의 링크(칼럼·개념·신년 쪽은 본문이 이미 출처를 싣는다)
+const refsInBody = body => { const i = body.indexOf("<h2>참고한 자료</h2>"); if (i < 0) return [];
+  const sec = body.slice(i, body.indexOf("</section>", i));
+  return [...sec.matchAll(/<a href="(https?:[^"]+)"[^>]*>([^<]+)<\/a>/g)].map(m => ({ t: m[2].replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'"), url: m[1].replace(/&amp;/g, "&") })); };
+const refSection = xs => xs.length ? `<section class="guide refs"><h2>참고한 자료</h2><ol style="padding-left:20px;font-size:14px;line-height:1.7">${xs.map(x => `<li><a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.t)}</a> — ${esc(x.org)}</li>`).join("")}</ol><p style="color:var(--muted);font-size:12.5px">위 자료는 개념의 유래와 전해 오는 풀이를 확인한 문헌입니다. 운세 풀이가 들어맞는다는 것을 보증하지는 않습니다. <a href="about.html#editorial">동네보살이 글을 만드는 법</a></p></section>` : "";
 function seoPage(o){
   if(!o.img) throw new Error("seoPage: img 없음(og:image 가 /undefined 가 된다) — "+o.url);
   const lec = lectureByPage(o.url);   // 강의로 쓰이는 페이지면 강 띠·실습·확인 문제를 끼운다
@@ -1502,9 +1524,14 @@ function seoPage(o){
     publisher:{"@type":"Organization",name:"동네보살",url:DOMAIN+"/"},
     isPartOf:{"@type":"WebSite",name:"동네보살",url:DOMAIN+"/"}};
   if (o.tags && o.tags.length) ld.keywords = o.tags.join(", ");
-  // 칼럼처럼 날짜가 있는 글은 작성일과 작성 주체를 밝힌다
-  if (o.date) { ld.datePublished = o.date; ld.dateModified = o.dateModified || o.date;
-    ld.author = {"@type":"Organization",name:"동네보살 편집팀",url:DOMAIN+"/about.html"}; }
+  // 작성 주체·날짜는 모든 글 쪽에(2026-11-28). 칼럼처럼 날짜가 적힌 글은 그 날짜, 아니면 처음 올린 날·보이는 글이 바뀐 날(lastmod.json p·d, 빌드 끝에 채움)
+  const page = o.url.replace(DOMAIN + "/", "");
+  ld.author = EDITOR;
+  ld.datePublished = o.date || `@@PUB:${page}@@`; ld.dateModified = `@@MOD:${page}|${o.dateModified || o.date || ""}@@`;   // 원고 날짜와 보이는 글이 바뀐 날 중 늦은 쪽
+  // 참고 문헌: 본문에 '참고한 자료' 칸이 있으면 그 링크를, 없으면 쪽 갈래의 공통 문헌(content_refs.js)을 화면에 싣고 스키마 citation 과 1:1 로 맞춘다
+  const own = refsInBody(o.body), cite = own.length ? own : (REFS[refGroup(page)] || []);
+  const refsHtml = own.length ? "" : refSection(cite);
+  if (cite.length) ld.citation = cite.map(x => ({"@type":"CreativeWork",name:x.t,url:x.url}));
   return `<!doctype html><html lang="ko"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(o.title)}</title>
@@ -1525,7 +1552,7 @@ ${o.noTool ? "" : (o.tool==="tarot" ? `${TRUST_TAROT}` : `${TRUST_GEN}`)}
 ${o.noTool ? "" : '<div class="card tool" id="tool"></div>'}
 <div class="tags">${o.tags.map(x=>'<span>#'+esc(x)+'</span>').join("")}</div>
 ${o.body}
-${o.learn || ""}
+${o.learn || ""}${refsHtml}
 ${lec ? learnBottom(lec) : ""}
 <section class="faq"><h2>자주 묻는 질문</h2>${o.faq.map(x=>'<details><summary>'+esc(x[0])+'</summary><p>'+esc(x[1])+'</p></details>').join("")}</section>
 <section class="guide"><h2>${o.sibTitle}</h2>${o.sibs}</section>
@@ -3929,7 +3956,13 @@ function dreamDeepPage(d) {
   const x = DREAM_MORE[d.k] || {}, e = DREAM_ITEM[d.k]; if (!e) throw new Error("꿈 항목 없음: " + d.k);
   const url = `${DOMAIN}/dream-${d.k}.html`;
   const faqLd = `<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: d.faq.concat(x.faq || []).map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) })}</script>`;
-  return dreamHead(url, d.title, d.desc, [["홈", DOMAIN + "/"], ["꿈해몽", DOMAIN + "/dream.html"], [e.cat.ko, `${DOMAIN}/dream-${e.cat.id}.html`], [d.kw, url]]).replace("</head>", faqLd + "</head>") + `
+  // 글 스키마(2026-11-28): 작성 주체·발행일(공개일 on 또는 처음 올린 날)·수정일·참고 문헌. 보강(x.src) 없는 쪽은 꿈 갈래 공통 문헌을 화면과 스키마에 같이 싣는다
+  const cite = x.src ? x.src.map(([t, u]) => ({ t, url: u })) : (REFS.dream || []), file = `dream-${d.k}.html`;
+  const artLd = `<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "Article", headline: d.title, description: d.desc, inLanguage: "ko", url,
+    image: DOMAIN + "/" + (x.imgAlt ? `img/dream/${d.k}.webp` : (hasOgCard(`dream-${d.k}`) ? `img/og/dream-${d.k}.jpg` : "img/og.jpg")), author: EDITOR, publisher: { "@type": "Organization", name: "동네보살", url: DOMAIN + "/" },
+    isPartOf: { "@type": "WebSite", name: "동네보살", url: DOMAIN + "/" }, keywords: [d.kw, ...d.cases.slice(0, 4).map(c => c[0])].join(", "),
+    datePublished: d.on || `@@PUB:${file}@@`, dateModified: `@@MOD:${file}@@`, ...(cite.length ? { citation: cite.map(c => ({ "@type": "CreativeWork", name: c.t, url: c.url })) } : {}) })}</script>`;
+  return dreamHead(url, d.title, d.desc, [["홈", DOMAIN + "/"], ["꿈해몽", DOMAIN + "/dream.html"], [e.cat.ko, `${DOMAIN}/dream-${e.cat.id}.html`], [d.kw, url]]).replace("</head>", artLd + faqLd + "</head>") + `
 <a class="back" href="dream-${e.cat.id}.html">← ${e.cat.ko} 해몽</a>
 <h1 style="font-size:28px;font-weight:900;letter-spacing:-1px;margin:0 0 10px">${esc(d.kw)} 해몽 ${dreamBadge(e.kind)}</h1>
 ${x.imgAlt ? `<figure style="margin:0 0 16px"><img src="img/dream/${d.k}.webp" width="1120" height="630" alt="${esc(dreamImgAlt(d))}" decoding="async" style="width:100%;height:auto;border-radius:14px;display:block"></figure>` : ""}
@@ -3943,7 +3976,7 @@ ${x.sci ? `<section class="guide"><h2>연구로 보면</h2><div class="intro" st
 <section class="guide"><h2>이 꿈을 꾼 날 해 볼 일</h2><ul>${d.tips.map(t => `<li>${esc(t)}</li>`).join("")}</ul></section>
 ${DREAM_SLEEP}
 <section class="faq"><h2>자주 묻는 질문</h2>${d.faq.concat(x.faq || []).map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}</section>
-${x.src ? `<section class="guide"><h2>참고한 자료</h2><ol style="padding-left:20px;font-size:14px;line-height:1.7">${x.src.map(([t, u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join("")}</ol></section>` : ""}
+${x.src ? `<section class="guide"><h2>참고한 자료</h2><ol style="padding-left:20px;font-size:14px;line-height:1.7">${x.src.map(([t, u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join("")}</ol></section>` : refSection(cite)}
 <section class="guide"><h2>함께 보는 꿈</h2><div class="sibs">${d.rel.map(k => `<a href="${dreamItemUrl(k)}">${esc(DREAM_ITEM[k].title)}</a>`).join("")}${DREAM_DEEP.map((_, j) => DREAM_DEEP[(DREAM_DEEP.indexOf(d) + 1 + j) % DREAM_DEEP.length]).filter(x => x.k !== d.k && !d.rel.includes(x.k)).slice(0, 6).map(x => `<a href="dream-${x.k}.html">${esc(x.kw)}</a>`).join("")}</div></section>
 ${DREAM_NOTE}
 <section class="guide"><h2>다른 꿈 찾아보기</h2><div class="sibs"><a href="dream.html">꿈해몽 찾기</a>${DREAM.map(x => `<a href="dream-${x.id}.html">${x.ko}</a>`).join("")}</div></section>
@@ -5195,10 +5228,15 @@ const lastmod = fs.existsSync(LASTMOD_FILE) ? JSON.parse(fs.readFileSync(LASTMOD
 sitemap = sitemap.replace(/@@LASTMOD:([^@]*)@@/g, (_, p) => {
   const file = p || "index.html";
   const h = hash8(pageText(fs.readFileSync(path.join(OUT, file), "utf8")));
-  if (!lastmod[file] || lastmod[file].h !== h) lastmod[file] = { h, d: BUILD_DAY };
+  if (!lastmod[file] || lastmod[file].h !== h) lastmod[file] = { h, d: BUILD_DAY, p: (lastmod[file] && lastmod[file].p) || BUILD_DAY };
   return lastmod[file].d;
 });
 fs.writeFileSync(LASTMOD_FILE, JSON.stringify(lastmod, null, 1) + "\n");
+// 글 스키마의 발행일(p: 처음 올린 날)·수정일(d: 보이는 글이 바뀐 날) 자리를 채운다. lastmod 에 없는 쪽(noindex)은 빌드일
+fs.readdirSync(OUT).filter(f => f.endsWith(".html")).forEach(f => { const fp = path.join(OUT, f), h = fs.readFileSync(fp, "utf8");
+  if (!h.includes("@@PUB:") && !h.includes("@@MOD:")) return;
+  const L = lastmod[f] || {}, d = L.d || BUILD_DAY, p = L.p && L.p <= d ? L.p : d;
+  fs.writeFileSync(fp, h.replace(/@@PUB:[^@]*@@/g, p).replace(/@@MOD:[^@|]*\|?([^@]*)@@/g, (_, floor) => floor && floor > d ? floor : d)); });
 fs.writeFileSync(path.join(OUT,"sitemap.xml"), sitemap);
 fs.writeFileSync(path.join(OUT,"robots.txt"), robots);
 // 빙 웹마스터 도구 소유권 확인 파일(2026-09-23). 지우면 확인이 풀린다
