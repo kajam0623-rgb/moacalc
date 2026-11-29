@@ -1,0 +1,43 @@
+// 풀이 JSON 검사 — 칸·개수·글자 수·금지어·계산값과 어긋남. check(prose, data) → [문제…]
+const LIM = { "cover.sub": 80, "summary.quote": 95, "summary.keys.b": 30, "summary.keys.p": 115, "summary.todo": 45, "summary.save": 45,
+  "who.title": 22, "who.lead": 100, "who.secs.h": 26, "who.secs.p": 270, "who.box": 170, "eight.read.b": 20, "eight.read.p": 125, "eight.need": 80, "eight.gong": 90,
+  "year.lead": 100, "year.stemTitle": 14, "year.stem": 175, "year.branchTitle": 14, "year.branch": 150, "year.rels": 85, "year.good": 75, "year.care": 75, "year.one": 40,
+  "daeun.lead": 170, "daeun.a": 135, "daeun.b": 235, "daeun.note": 135, "daeun.boxH": 32, "daeun.box": 240,
+  "money.title": 24, "money.lead": 140, "money.ins.b": 24, "money.ins.p": 175, "money.months": 38, "money.cases": 160, "money.habit": 140,
+  "work.title": 26, "work.lead": 125, "work.flow.m": 10, "work.flow.p": 140, "work.cases": 140, "work.fit": 135,
+  "love.title": 28, "love.lead": 200, "love.months": 38, "love.style": 160, "love.cases": 160,
+  "people.intro": 145, "people.soft": 175, "people.careful": 175, "body.secs.h": 16, "body.secs.p": 155, "body.cal.m": 8, "body.cal.p": 30,
+  "months.head": 22, "months.body": 155, "plan.prepH": 24, "plan.prep": 34, "plan.fields": 22, "plan.seasons": 14, "plan.qs": 46, "close.fit": 45, "close.y2028": 270 };
+const COUNT = { "summary.keys": [3, 3], "who.secs": [3, 4], "eight.read": [2, 2], "year.stem": [1, 2], "year.branch": [1, 2], "money.ins": [2, 2], "money.cases": [3, 3], "work.flow": [4, 5], "work.cases": [3, 3],
+  "love.style": [2, 2], "love.cases": [3, 3], "body.secs": [2, 2], "body.cal": [4, 5], "plan.prep": [3, 3], "plan.fields": [6, 6], "plan.seasons": [4, 4], "plan.qs": [3, 3] };
+const BAN = [[/—|–/, "줄표"], [/!/, "느낌표"], [/\p{Extended_Pictographic}/u, "이모지"], [/(?<![계예절요규공서조협의])약(하|한|해|함)|얇|여린|여려|(?<!딪)힘이 없|모자라|모자란|신강/, "약함 판정"], [/가늠|살펴|따져|짚어/, "글말 동사"],
+  [/불길|흉하|흉한|재앙|위험|조심/, "겁주는 말"], [/투자|로또|복권|주식|코인/, "투자·복권"], [/제가 (많이|늘|직접)|손님들/, "가짜 경험담"], [/<(?!\/?b>)[^>]*>/, "허용 안 된 태그"], [/[가-힣]다\.(\s|$)/, null]];
+const strip = s => String(s).replace(/<\/?b>/g, "");
+function walk(o, pre, f) { if (Array.isArray(o)) o.forEach(x => walk(x, pre, f)); else if (o && typeof o === "object") Object.entries(o).forEach(([k, v]) => walk(v, /^\d+$/.test(k) ? pre : pre ? pre + "." + k : k, f)); else f(pre, String(o)); }
+function check(P, D) {
+  const err = [], e = m => err.push(m), get = k => k.split(".").reduce((o, x) => o && o[x], P);
+  if (!P || typeof P !== "object") return ["JSON 아님"];
+  for (const [k, [a, b]] of Object.entries(COUNT)) { const v = get(k); if (!Array.isArray(v) || v.length < a || v.length > b) e(`${k} 개수 ${Array.isArray(v) ? v.length : "없음"} (허용 ${a}~${b})`); }
+  for (const k of Object.keys(LIM)) { const top = k.split(".").slice(0, 2).join("."); if (get(k.split(".")[0]) === undefined) e(`${k.split(".")[0]} 칸 없음`); }
+  walk(P, "", (k, v) => {
+    const t = strip(v), lim = LIM[k];
+    if (lim && t.length > lim) e(`${k} ${t.length}자 (한도 ${lim}) 「${t.slice(0, 18)}」`);
+    if (!t.trim()) e(`${k} 빈 칸`);
+    BAN.forEach(([r, n]) => { if (n && r.test(v)) e(`${k} ${n} 「${(v.match(r) || [""])[0]}」`); });
+    { const m = t.match(/[가-힣](?<!니)다\.(\s|$)/); if (m) e(`${k} 반말 끝맺음 「${t.slice(Math.max(0, m.index - 8), m.index + 3)}」`); }
+  });
+  // 계산값과 맞추기
+  const ms = D.months.map(m => String(m.mon));
+  ms.forEach(m => { if (!P.months || !P.months[m] || !P.months[m].head || !P.months[m].body) e(`months.${m} 없음`); });
+  const loveTg = D.input.male ? ["정재", "편재"] : ["정관", "편관"];
+  D.months.filter(m => [m.tgS, m.tgB].some(t => t === "정재" || t === "편재") || m.mk.지출 === "미룸").forEach(m => { if (!P.money || !P.money.months || !P.money.months[m.mon]) e(`money.months.${m.mon} 없음`); });
+  D.months.filter(m => [m.tgS, m.tgB].some(t => loveTg.includes(t)) || m.rel.some(r => r.col === "일") || m.stemHapDay).forEach(m => { if (!P.love || !P.love.months || !P.love.months[m.mon]) e(`love.months.${m.mon} 없음`); });
+  if (!P.year || !Array.isArray(P.year.rels) || P.year.rels.length !== D.y2027.rel.length) e(`year.rels 개수 ${P.year && P.year.rels ? P.year.rels.length : 0} (계산된 2027 합·충 ${D.y2027.rel.length}개와 같아야 함)`);
+  // 미룸 달을 좋다고 권하지 않기: months.N 본문에 계약·이사 권유가 있는데 표가 미룸이면
+  D.months.forEach(m => { const t = P.months && P.months[m.mon] ? strip(P.months[m.mon].head + P.months[m.mon].body) : "";
+    if (m.mk.계약 === "미룸" && /계약하기 좋|계약에 좋|계약서를 쓰기 좋/.test(t)) e(`months.${m.mon} 표는 계약 미룸인데 계약을 권함`);
+    if (m.mk.지출 === "미룸" && /큰 (지출|결제)(에|하기) 좋/.test(t)) e(`months.${m.mon} 표는 큰 지출 미룸인데 지출을 권함`); });
+  return err;
+}
+module.exports = { check, LIM };
+if (require.main === module) { const [pf, inp] = process.argv.slice(2); const P = require(require("path").resolve(pf)); const D = require("./lib.js").compute(JSON.parse(inp || '{"date":"1990-03-15","time":"08:30","g":"m","region":"서울","name":"홍길동"}')); const r = check(P, D); console.log("걸린 것 " + r.length); r.forEach(x => console.log(" - " + x)); }
