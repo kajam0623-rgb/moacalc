@@ -7,6 +7,8 @@ const DIR = __dirname, OUT = path.join(DIR, "site");
 if (fs.existsSync(OUT)) fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT, { recursive: true });
 
+// 2026-11-29 사용자 "쿠팡 뺄까" → 쿠팡 30일 클릭 35회(월 5천 원대). 쿠팡 상자·배너·링크를 전부 끈다. 되살릴 땐 false
+const NO_CP = true;
 const DOMAIN = "https://dongnebosal.com"; // 배포 도메인(브랜드명과 일치). 구 gyesangi는 canonical로 통합
 // 바닥글 문의(2026-10-07 사용자 승인). 소개·처리방침 원고에도 같은 주소. 2026-11-22: 파일에 직접 두지 않고 환경 변수 DNBS_CONTACT 에서 읽는다
 // setx 로 넣은 값은 이미 떠 있는 앱·터미널엔 안 보인다 → 윈도면 사용자 환경 변수(레지스트리)에서 한 번 더 읽는다
@@ -1265,7 +1267,7 @@ function todayFortune(dt){
       GEN = { 목: "수", 화: "목", 토: "화", 금: "토", 수: "금" }, EN = { 목: "나무(木)", 화: "불(火)", 토: "흙(土)", 금: "쇠(金)", 수: "물(水)" }, s = today.d.s, b = today.d.b, dayN = HADO[SE[s]][s % 2], dayB = HADO[BE[b]][b % 2];
     const per = ttis.map(x => { const n = [...new Set([...HADO[GEN[BE[x.b]]], dayN])].sort((p, q) => p - q); return { x, n, gen: GEN[BE[x.b]] }; });
     // 오늘 기운 물건(2026-10-10) — 일진 하늘 글자 오행. 홈(#home-bday 뒤에 붙여)·행운의 숫자 쪽에 같은 줄
-    const todayGoods = `<div class="home-goods" style="margin:10px 0 4px">${GOODS_CSS}<p style="margin:0 0 6px;font-size:14px"><b>오늘은 ${EN[SE[s]]} 기운이 도는 날</b> — 이 기운과 결이 맞는 물건, 쿠팡에서 보기</p>${goodsLinks(SE[s])}</div>`;
+    const todayGoods = NO_CP ? "" : `<div class="home-goods" style="margin:10px 0 4px">${GOODS_CSS}<p style="margin:0 0 6px;font-size:14px"><b>오늘은 ${EN[SE[s]]} 기운이 도는 날</b> — 이 기운과 결이 맞는 물건, 쿠팡에서 보기</p>${goodsLinks(SE[s])}</div>`;
     out.bdayHome = (out.bdayHome || "") + todayGoods;
     out.goodsToday = todayGoods;   // todayfortune.html #goods-sv
     out.lucky = `<section class="guide"><h2>오늘의 행운의 숫자 — ${day}</h2>` +
@@ -1306,12 +1308,14 @@ const mdKo = d => `${d.getMonth() + 1}월 ${d.getDate()}일(${WDAY[d.getDay()]})
 const PERIOD = new Map();
 // 이달 기운 물건(2026-10-10) — 그달 15일의 월건(절기 달) 하늘 글자 오행. 이달의 운세(네이버 9,080) 쪽 쿠팡 줄
 function monthGoods(start) {
+  if (NO_CP) return "";
   const p = FORT.sjPillars(start.getFullYear(), start.getMonth() + 1, 15, null, 0, false), el = ["목","목","화","화","토","토","금","금","수","수"][p.m.s];
   const EN = { 목: "나무(木)", 화: "불(火)", 토: "흙(土)", 금: "쇠(金)", 수: "물(水)" };
   return `<div class="home-goods" style="margin:10px 0 4px">${GOODS_CSS}<p style="margin:0 0 6px;font-size:14px"><b>${start.getMonth() + 1}월은 ${EN[el]} 기운의 달</b>(${FORT.SJ_S[p.m.s]}${FORT.SJ_B[p.m.b]}월) — 이 기운과 결이 맞는 물건, 쿠팡에서 보기</p>${goodsLinks(el)}</div>`;
 }
 // 이번 주 기운 물건(2026-10-10) — 이레 일진 하늘 글자 오행 가운데 가장 많은 것(같으면 첫날 쪽)
 function weekGoods(days) {
+  if (NO_CP) return "";
   const SE = ["목","목","화","화","토","토","금","금","수","수"], n = {};
   days.forEach(d => { const e = SE[FORT.sjPillars(d.dt.getFullYear(), d.dt.getMonth() + 1, d.dt.getDate(), null, 0, false).d.s]; n[e] = (n[e] || 0) + 1; });
   const el = Object.keys(n).sort((a, b) => n[b] - n[a])[0], EN = { 목: "나무(木)", 화: "불(火)", 토: "흙(土)", 금: "쇠(金)", 수: "물(水)" };
@@ -1650,7 +1654,7 @@ ${THEME_JS}${FAVICON}</head><body>
 // 별자리 기간이 걸친 두 달의 탄생석(2026-10-10) — 탄생석 페이지와 같은 쿠팡 링크(BS_CP). 별자리는 서양 원소라 오행 물건 줄은 쓰지 않는다
 function starStoneSec(s){
   const [a, b] = s.range.split("~").map(x => x.split(".").map(Number)), last = new Date(2024, a[0], 0).getDate();   // 윤년(2024)으로 — 2월 29일생도 들어가게
-  const line = (m, d1, d2) => { const B = BIRTHSTONE[m - 1]; return `<p style="margin:0 0 6px">${m}월 ${d1}~${d2}일생은 ${m}월 탄생석 <b>${B[0]}</b>(${B[2]}, ${B[4]})</p><div class="sj-goods">${bsLink(m - 1, m + "월 탄생석 목걸이 보기 →")}</div>`; };
+  const line = (m, d1, d2) => { const B = BIRTHSTONE[m - 1]; return `<p style="margin:0 0 6px">${m}월 ${d1}~${d2}일생은 ${m}월 탄생석 <b>${B[0]}</b>(${B[2]}, ${B[4]})</p>${NO_CP ? "" : `<div class="sj-goods">${bsLink(m - 1, m + "월 탄생석 목걸이 보기 →")}</div>`}`; };
   return `<section class="guide"><h2>${s.ko}의 탄생석</h2>` + GOODS_CSS + line(a[0], a[1], last) + line(b[0], 1, b[1]) +
     `<p style="font-size:13px;color:var(--muted);margin:0 0 6px">달마다 탄생석과 뜻은 <a href="birthstone.html">탄생석 전체 표</a>에 있습니다.</p>` + GOODS_NOTE + `</section>`;
 }
@@ -2477,14 +2481,14 @@ const BIRTHSTONE = [["가넷", "Garnet", "짙은 붉은색", "", "우정·진실
   ["토파즈", "Topaz", "노란색·주황색", "시트린", "우정·희망·건강"], ["터키석", "Turquoise", "청록색", "탄자나이트·지르콘", "성공·행운·여행의 안전"]];
 // 달마다 '○월 탄생석 목걸이' 쿠팡 파트너스 검색 링크(2026-10-10) — 탄생석은 사는 검색어. 대가 문구(.cpx)는 placeAds 가 맨 위에
 const BS_CP = ["hINBtugAxw", "hINBCy89ts", "hINBLGOZlQ", "hINBUUMIrQ", "hINB3V3Fqm", "hINCc8SZZ6", "hINCmhEL1w", "hINCvsuUGO", "hINCEE2D8u", "hINCNPjAxE", "hINCWSuyHc", "hINC5440u4"];
-const bsLink = (i, txt) => `<a href="https://link.coupang.com/a/${(BIRTH_GOODS && BIRTH_GOODS.stone[i][1]) || BS_CP[i]}" target="_blank" rel="sponsored nofollow noopener" referrerpolicy="unsafe-url" onclick="try{navigator.sendBeacon(&quot;/api/hit&quot;,JSON.stringify({e:&quot;goods_click&quot;}))}catch(x){}">${txt}</a>`;
+const bsLink = (i, txt) => NO_CP ? "" : `<a href="https://link.coupang.com/a/${(BIRTH_GOODS && BIRTH_GOODS.stone[i][1]) || BS_CP[i]}" target="_blank" rel="sponsored nofollow noopener" referrerpolicy="unsafe-url" onclick="try{navigator.sendBeacon(&quot;/api/hit&quot;,JSON.stringify({e:&quot;goods_click&quot;}))}catch(x){}">${txt}</a>`;
 function birthstonePage() {
   const rows = BIRTHSTONE.map((b, i) => `<tr><th scope="row"><a href="birth-${i + 1}.html">${i + 1}월</a></th><td><b>${b[0]}</b><small>${b[1]}</small><br>${bsLink(i, BIRTH_GOODS ? "팔찌 보기 →" : "목걸이 보기 →")}</td><td>${b[2]}</td><td>${b[4]}${b[3] ? `<br><small>함께 쓰는 돌: ${b[3]}</small>` : ""}</td></tr>`).join("");
   const STARS = STAR_PAGES.map(s => ({ en: s.en, ko: s.ko }));
   const js = `<script>(function(){var B=${JSON.stringify(BIRTHSTONE.map(b => [b[0], b[4], b[3]]))},S=${JSON.stringify(STARS)},CP=${JSON.stringify(BS_CP.map((c, i) => (BIRTH_GOODS && BIRTH_GOODS.stone[i][1]) || c))},R=[[1,20,10],[2,19,11],[3,21,0],[4,20,1],[5,21,2],[6,22,3],[7,23,4],[8,23,5],[9,23,6],[10,23,7],[11,22,8],[12,22,9]];` +
     `function star(m,d){for(var i=0;i<R.length;i++){if(R[i][0]===m)return d>=R[i][1]?R[i][2]:R[(i+11)%12][2]}}var i=document.getElementById("bsd"),o=document.getElementById("bso");` +
     `function go(){var v=(i.value||"").replace(/\\D/g,""),m,d;if(v.length===8){m=+v.slice(4,6);d=+v.slice(6,8)}else if(v.length===4){m=+v.slice(0,2);d=+v.slice(2,4)}if(!(m>=1&&m<=12&&d>=1&&d<=31)){o.innerHTML='<p class="sjw-note">생일을 0315 나 19900315 처럼 넣어 주세요.</p>';return}` +
-    `var b=B[m-1],s=S[star(m,d)];o.innerHTML='<div class="res"><span>'+m+'월 탄생석</span><b>'+b[0]+(b[2]?' (함께 쓰는 돌: '+b[2]+')':'')+'</b></div><div class="res"><span>전해지는 뜻</span><b>'+b[1]+'</b></div><div class="res"><span>내 별자리</span><b><a href="star-'+s.en+'.html">'+s.ko+'</a></b></div><div class="sj-goods" style="margin-top:12px"><a href="https://link.coupang.com/a/'+CP[m-1]+'" target="_blank" rel="sponsored nofollow noopener" referrerpolicy="unsafe-url" onclick="try{navigator.sendBeacon(&quot;/api/hit&quot;,JSON.stringify({e:&quot;goods_click&quot;}))}catch(x){}">'+m+'월 탄생석 '+b[0]+' 팔찌, 쿠팡에서 보기 →</a></div>';try{navigator.sendBeacon("/api/hit",JSON.stringify({e:"fortune_view",tool:"birthstone"}))}catch(e){}}` +
+    `var b=B[m-1],s=S[star(m,d)];o.innerHTML='<div class="res"><span>'+m+'월 탄생석</span><b>'+b[0]+(b[2]?' (함께 쓰는 돌: '+b[2]+')':'')+'</b></div><div class="res"><span>전해지는 뜻</span><b>'+b[1]+'</b></div><div class="res"><span>내 별자리</span><b><a href="star-'+s.en+'.html">'+s.ko+'</a></b></div>'+(${NO_CP}?'':'<div class="sj-goods" style="margin-top:12px"><a href="https://link.coupang.com/a/'+CP[m-1]+'" target="_blank" rel="sponsored nofollow noopener" referrerpolicy="unsafe-url" onclick="try{navigator.sendBeacon(&quot;/api/hit&quot;,JSON.stringify({e:&quot;goods_click&quot;}))}catch(x){}">'+m+'월 탄생석 '+b[0]+' 팔찌, 쿠팡에서 보기 →</a></div>');try{navigator.sendBeacon("/api/hit",JSON.stringify({e:"fortune_view",tool:"birthstone"}))}catch(e){}}` +
     `document.getElementById("bsgo").onclick=go;i.addEventListener("keydown",function(e){if(e.key==="Enter")go()})})();</script>`;
   const sec = (h, body) => `<section class="guide"><h2>${h}</h2><div class="intro" style="margin-top:0">${body}</div></section>`;
   return seoPage({
@@ -2526,7 +2530,7 @@ const birthImg = m => fs.existsSync(path.join(IMG_SRC, "birth", `birth-${m}.webp
 const BIRTH_SIBS = `<div class="sibs">${Array.from({ length: 12 }, (_, i) => `<a href="birth-${i + 1}.html">${i + 1}월</a>`).join("")}<a href="birthstone.html">탄생석 전체</a></div>`;
 // 쿠팡: 탄생석 팔찌(2,080)·목걸이(1,560)·반지(1,350), 꽃다발(3.9만)·프리저브드플라워(5,280) — 상품 링크가 생기면 BIRTH_GOODS 에, 없으면 탄생석 목걸이 검색 링크
 const BIRTH_GOODS = (() => { try { return require("./content_birth_goods.js"); } catch (e) { return null; } })();
-const birthGoods = (m, day) => {   // 달 쪽: 탄생석 팔찌·생화·프리저브드 / 날짜 쪽: 탄생석 팔찌·드라이플라워·생화
+const birthGoods = (m, day) => { if (NO_CP) return "";   // 달 쪽: 탄생석 팔찌·생화·프리저브드 / 날짜 쪽: 탄생석 팔찌·드라이플라워·생화
   const g = BIRTH_GOODS, stone = g && g.stone[m - 1], fl = g && g.flower;
   const row = [stone, ...(fl ? (day ? [fl[2], fl[0]] : [fl[0], fl[1]]) : [])].filter(Boolean);
   return `<section class="guide"><h2>${m}월생 선물 — 쿠팡에서 바로 보기</h2>` + GOODS_CSS +
@@ -2822,21 +2826,23 @@ const TTI_CLS = { "삼합": "sam", "육합": "yuk", "충": "chung", "원진": "w
 const EL_GOODS = new Function("return " + src.match(/var EL_GOODS=(\{[\s\S]*?\]\]\});/)[1])();
 const GEN_OF = { 목: "수", 화: "목", 토: "화", 금: "토", 수: "금" };
 // 썸네일(셋째 칸)이 있으면 사진 카드 3칸, 없으면(검색 링크) 글자 칩 — hub.html cpRow 와 같은 모양
-const cpChips = items => { const card = items[0][2];
+const cpChips = items => { if (NO_CP) return ""; const card = items[0][2];
   return `<div class="sj-goods">` + (card ? `<div class="gd">` : ``) + items.map(([n, c, im]) => `<a${card ? ` class="gc"` : ``} href="https://link.coupang.com/a/${c}" target="_blank" rel="sponsored nofollow noopener" referrerpolicy="unsafe-url" onclick="try{navigator.sendBeacon(&quot;/api/hit&quot;,JSON.stringify({e:&quot;goods_click&quot;}))}catch(x){}">${card ? `<img src="${im}" alt="${n}" width="212" height="212" loading="lazy" decoding="async">${n}<i>쿠팡에서 보기 →</i>` : `${n} →`}</a>`).join("") + (card ? `</div>` : ``) + `</div>`; };
 const goodsLinks = g => cpChips(EL_GOODS[g]);
 // 주제 물건 칸(이사·침실 등) — 쿠팡 파트너스 검색 링크
-const cpSec = (h, lead, items) => `<section class="guide"><h2>${h}</h2>` + GOODS_CSS + `<p style="margin:0 0 6px">${lead}</p>` + cpChips(items) + GOODS_NOTE + `</section>`;
+const cpSec = (h, lead, items) => NO_CP ? "" : `<section class="guide"><h2>${h}</h2>` + GOODS_CSS + `<p style="margin:0 0 6px">${lead}</p>` + cpChips(items) + GOODS_NOTE + `</section>`;
 const GOODS_CSS = `<style>.sj-goods{margin:0 0 14px}.sj-goods a{display:inline-block;margin:0 6px 6px 0;padding:7px 12px;border-radius:999px;border:1px solid rgba(240,140,60,.5);background:rgba(240,140,60,.12);font-size:13px;font-weight:700;text-decoration:none;color:inherit}.sj-goods .gd{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:396px}.sj-goods a.gc{display:flex;flex-direction:column;margin:0;padding:6px;border-radius:12px;font-size:12.5px;line-height:1.35;text-align:center}.sj-goods a.gc img{width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:8px;background:#fff;margin-bottom:5px}.sj-goods a.gc i{font-style:normal;font-size:11px;font-weight:600;opacity:.7;margin-top:2px}</style>`;
-const GOODS_NOTE = `<p style="font-size:12px;color:var(--muted);margin:0">쿠팡 파트너스 링크이며, 구매 시 동네보살이 수수료를 받습니다.</p>`;
+const GOODS_NOTE = NO_CP ? "" : `<p style="font-size:12px;color:var(--muted);margin:0">쿠팡 파트너스 링크이며, 구매 시 동네보살이 수수료를 받습니다.</p>`;
 const genLine = (name, el) => `<p style="margin:0 0 6px">${name}${josa(name, "은/는")} ${el} 기운이라, 그 기운을 낳아 주는 <b>${GEN_OF[el]} 기운</b> 물건이 힘이 됩니다.</p>`;
 function ttiGiftSec(A, B, same) {
+  if (NO_CP) return "";
   const row = Z => genLine(Z.name, Z.ele) + goodsLinks(GEN_OF[Z.ele]);
   return `<section class="guide"><h2>${same ? A.name + "끼리" : "서로에게"} 주면 좋은 선물</h2>` + GOODS_CSS +
     (same ? row(A) : `<p style="font-size:13px;color:var(--muted);margin:0 0 10px">${B.name}에게는 ${B.name}의 기운을, ${A.name}에게는 ${A.name}의 기운을 채워 주는 물건을 고르면 됩니다.</p>` + row(B) + row(A)) + GOODS_NOTE + `</section>`;
 }
 // 띠 소개 12쪽·일주 60쪽 '힘이 되는 물건'(2026-10-10) — 같은 규칙(그 오행을 낳는 기운). 일주는 일간 기준이라 사람마다 다른 용신은 사주 풀이로 잇는다
 function luckGoodsSec(name, el, more) {
+  if (NO_CP) return "";
   return `<section class="guide"><h2>${name}에게 힘이 되는 물건</h2>` + GOODS_CSS + genLine(name, el) + goodsLinks(GEN_OF[el]) + (more || "") + GOODS_NOTE + `</section>`;
 }
 const TTI_TAIL = { "삼합": "삼합, 손발이 잘 맞는 사이", "육합": "육합, 서로 끌어당기는 사이", "충": "충, 정반대라 배울 게 많은 사이", "원진": "원진, 말로 확인하면 좋아지는 사이", "형": "형, 서로 다듬어 주는 사이", "같은 띠": "같은 띠, 닮아서 편한 사이", "무난": "무난한 사이, 이렇게 맞춰 보세요" };
@@ -5096,7 +5102,7 @@ function placeAds() {
     if (thin) thinOff++;
     // 2026-11-09 날짜별 운세(daily.html 틀 → worker 가 daily-YYYY-MM-DD 로 씀)는 날마다 새 주소라 애드센스 '찍어낸 쪽' 위험 — 애드센스만 빼고 쿠팡은 둔다
     let out = h.replace("@@ADS@@", skip || thin || f === "daily.html" ? "" : AD);
-    if (!skip && AD) {
+    if (!skip && AD && !NO_CP) {
       if ((out.match(/<main id="main">/g) || []).length !== 1 || (out.match(/<\/main>/g) || []).length !== 1) throw new Error("쿠팡 배너: main 이 하나가 아님 " + f);
       // 위에도 하나(사용자 2026-10-08 "상단에도 배너 하나") — 문구 바로 밑. 한 쪽에 위·아래 두 개까지
       const a = out.indexOf('<main id="main">') + 16, z = out.indexOf("</main>");
