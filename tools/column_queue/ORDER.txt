@@ -25,8 +25,8 @@
 # 올림 2026-11-18 tti-fortune-how
 # 올림 2026-11-28 sleep-paralysis
 # 올림 2026-11-28 lucid-dream
-gaekkum
-nightmare-reason
+# 올림 2026-11-29 gaekkum
+# 올림 2026-11-29 nightmare-reason
 many-dreams-reason
 late-grandparents-dream
 money-dream
