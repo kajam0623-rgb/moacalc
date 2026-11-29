@@ -33,6 +33,11 @@ function check(P, D) {
   D.months.filter(m => [m.tgS, m.tgB].some(t => t === "정재" || t === "편재") || m.mk.지출 === "미룸").forEach(m => { if (!P.money || !P.money.months || !P.money.months[m.mon]) e(`money.months.${m.mon} 없음`); });
   D.months.filter(m => [m.tgS, m.tgB].some(t => loveTg.includes(t)) || m.rel.some(r => r.col === "일") || m.stemHapDay).forEach(m => { if (!P.love || !P.love.months || !P.love.months[m.mon]) e(`love.months.${m.mon} 없음`); });
   if (!P.year || !Array.isArray(P.year.rels) || P.year.rels.length !== D.y2027.rel.length) e(`year.rels 개수 ${P.year && P.year.rels ? P.year.rels.length : 0} (계산된 2027 합·충 ${D.y2027.rel.length}개와 같아야 함)`);
+  const all = JSON.stringify(P);
+  if (!D.input.hasTime && /여덟 (글자|칸)/.test(all)) e("시각 모름인데 '여덟 글자'라고 씀");
+  D.months.forEach(m => { if (m.rel.some(r => r.r === "충") && P.months && P.months[m.mon] && !/부딪|충/.test(strip(P.months[m.mon].body + P.months[m.mon].head))) e(`months.${m.mon} 충이 걸린 달인데 본문에 충(부딪힘)이 없음`); });
+  const sq = strip((P.summary && P.summary.quote) || "");
+  [...D.pick.best, ...D.pick.rest].forEach(n => { if (!new RegExp("(^|[^0-9])" + n + "(월|·)").test(sq)) e(`summary.quote 에 ${n}월이 없음(힘·쉼 달은 모두 담기)`); });
   // 미룸 달을 좋다고 권하지 않기: months.N 본문에 계약·이사 권유가 있는데 표가 미룸이면
   D.months.forEach(m => { const t = P.months && P.months[m.mon] ? strip(P.months[m.mon].head + P.months[m.mon].body) : "";
     if (m.mk.계약 === "미룸" && /계약하기 좋|계약에 좋|계약서를 쓰기 좋/.test(t)) e(`months.${m.mon} 표는 계약 미룸인데 계약을 권함`);

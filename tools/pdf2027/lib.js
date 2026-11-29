@@ -94,7 +94,8 @@ function compute(inp) {
     ohaeng: cnt, groups: grp, pct, hiddenLove: hidden.filter(x => x.grp === loveG && cols.find(c => c[0] === x.col)),
     strength: { ratio: Math.round(st.ratio * 1000) / 10, strong: st.strong, yong, yong2, yongKo: ELKO[yong], yong2Ko: ELKO[yong2] },
     gyeok: E.SJ_GYEOK[tgb(p.m.b)], sinsal: E.sjSinsal(p), gong: gong.map(b => ({ ko: B[b], animal: ANIMAL[b] })),
-    loveStar: loveG, daeun, daeunNow: curI, daeunChange: chI >= 0 ? { i: chI, date: daeun[chI].from } : null,
+    loveStar: loveG, daeun, daeunNow: curI, daeunYearNo2027: 2027 - daeun[curI].fromY + 1,
+    daeunTop: Object.fromEntries(["all", "money", "love", "health", "work"].map(k => { const mx = Math.max(...daeun.map(x => x[k])); return [k, { max: mx, at: daeun.filter(x => x[k] === mx).map(x => x.ko) }]; })), daeunChange: chI >= 0 ? { i: chI, date: daeun[chI].from } : null,
     y2027, months, pick, lucky: LUCK[yong],
     y2028: (() => { const Z = E.sjPillars(2028, 6, 1, 12, 0, 0).y; return { ...gz(Z), tgS: tg(Z.s), tgB: tgb(Z.b), gong: gong.includes(Z.b) }; })(),
   };
