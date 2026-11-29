@@ -29,8 +29,9 @@ if (A.prose) { P = JSON.parse(fs.readFileSync(A.prose, "utf8")); errs = check(P,
 else {
   for (let t = 1; t <= 3; t++) {
     say(`풀이 쓰기 ${t}번째 (claude -p)…`);
-    const r = spawnSync("claude", ["-p", "--model", A.model || "opus", "--tools", ""], { input: prompt(errs), encoding: "utf8", maxBuffer: 1 << 26, timeout: 15 * 60000, shell: true });
-    if (r.status !== 0 || /Failed to authenticate|OAuth/.test(r.stdout + r.stderr)) { say("claude 실패: " + (r.stderr || r.stdout).slice(0, 300)); process.exit(2); }
+    const r = spawnSync("claude", ["-p", "--model", A.model || "opus", "--tools", '""'], { input: prompt(errs), encoding: "utf8", maxBuffer: 1 << 26, timeout: 15 * 60000, shell: true });
+    fs.writeFileSync(path.join(dir, `raw${t}.txt`), (r.stdout || "") + "\n--- stderr ---\n" + (r.stderr || ""));
+    if (r.status !== 0 || /Failed to authenticate/.test(r.stdout)) { say("claude 실패: " + (r.stderr || r.stdout).slice(0, 300)); process.exit(2); }
     try { P = parse(r.stdout); } catch (x) { errs = ["JSON 으로 읽히지 않음: " + x.message]; say(errs[0]); continue; }
     errs = check(P, D); say(`검사 ${errs.length}건`); if (!errs.length) break;
   }
