@@ -27,7 +27,7 @@
 # 올림 2026-11-28 lucid-dream
 # 올림 2026-11-29 gaekkum
 # 올림 2026-11-29 nightmare-reason
-many-dreams-reason
-late-grandparents-dream
+# 올림 2026-11-30 many-dreams-reason
+# 올림 2026-11-30 late-grandparents-dream
 money-dream
 taemong-types
