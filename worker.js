@@ -1,7 +1,7 @@
 /* 동네보살 자체 방문 통계.
    POST /api/hit  페이지가 보내는 조회·이벤트 기록 (build_site.js 의 비콘, hub.html 의 track())
    POST /api/invite  궁합 초대 링크 만들기(사주 글자만), GET /api/invite?i=  받기 — 7일 보관
-   GET  /admin    대시보드. ADMIN_PASS 비밀값을 정하면 비밀번호가 걸린다
+   GET  /admin    대시보드. ADMIN_PASS 비밀값이 없으면 404, 있으면 Basic 인증
    GET  /gunghap.html  ?i= 초대 링크만 미리보기 제목·설명을 '누가 궁합 보자고 보냈다'로 바꾼다(없으면 정적 자산 그대로)
    GET  /namematch.html  ?a=&b= 가 붙은 공유·초대 링크만 미리보기 제목·설명을 결과로 바꿔 돌려준다(없으면 정적 자산 그대로)
    GET  /star-*.html · /zodiac-*.html · /horoscope.html · /zodiacfortune.html  그날(한국 시각) 오늘의 운세 글을 #today-sv 에 끼운다
@@ -283,8 +283,9 @@ async function passOk(req, pass) {
 }
 
 async function admin(req, env) {
-  // 비밀번호(ADMIN_PASS)를 정하지 않았으면 누구나 본다(사용자 요청 2026-09-27). 정하면 그때부터 잠긴다
-  if (env.ADMIN_PASS && !(await passOk(req, env.ADMIN_PASS))) return new Response("로그인이 필요합니다.", { status: 401, headers: { ...PRIV, "www-authenticate": 'Basic realm="dongnebosal admin", charset="UTF-8"', "content-type": "text/plain; charset=utf-8" } });
+  // 비밀번호(ADMIN_PASS)를 정하지 않았으면 열지 않는다(2026-12-02 사용자 요청: 공개로 열리지 않게). npx wrangler secret put ADMIN_PASS 로 정한다
+  if (!env.ADMIN_PASS) return new Response("Not found", { status: 404, headers: { ...PRIV, "content-type": "text/plain; charset=utf-8" } });
+  if (!(await passOk(req, env.ADMIN_PASS))) return new Response("로그인이 필요합니다.", { status: 401, headers: { ...PRIV, "www-authenticate": 'Basic realm="dongnebosal admin", charset="UTF-8"', "content-type": "text/plain; charset=utf-8" } });
 
   const days = Math.min(365, Math.max(1, +new URL(req.url).searchParams.get("days") || 30));
   const from = kstDay(days - 1), today = kstDay();
@@ -307,7 +308,7 @@ async function admin(req, env) {
   const rows = Object.entries(byDay);
   const sumV = rows.reduce((a, [, x]) => a + x.v, 0), sumP = rows.reduce((a, [, x]) => a + x.p, 0), sumM = rows.reduce((a, [, x]) => a + x.m, 0);
   const maxP = Math.max(1, ...rows.map(([, x]) => x.p));
-  const EV_KO = { fortune_view: "운세 결과 보기", tarot_read: "타로 풀이", saju_print: "사주 인쇄", pdf_want: "유료 PDF 4,900원 누름(결제 없음)", share_click: "공유 버튼", goods_click: "쿠팡 물건 링크 클릭", share_visit: "공유 링크로 들어옴", wz_2: "사주 입력 2단계(생일)까지", wz_3: "사주 입력 3단계(시각)까지", wz_4: "사주 입력 4단계(성별)까지", wz_5: "사주 입력 5단계(질문)까지", wz_all: "사주 '한 번에 입력' 누름", saju_go: "사주 보기 누름", sum_img: "한 장 요약 이미지 저장", chap_2: "사주 결과 2장 펼침", chap_3: "사주 결과 3장 펼침", chap_4: "사주 결과 4장 펼침", chap_all: "사주 결과 '한 번에 다 보기'", topic_in: "주제 입구(?q=)로 들어옴", person_save: "홈에서 생일 저장", person_use: "저장한 생일로 보기", image_save: "이미지 저장", js_error: "스크립트 오류" };
+  const EV_KO = { fortune_view: "운세 결과 보기", tarot_read: "타로 풀이", saju_print: "사주 인쇄", pdf_want: "2027 맞춤 PDF 리틀리 신청 누름", share_click: "공유 버튼", goods_click: "쿠팡 물건 링크 클릭", share_visit: "공유 링크로 들어옴", wz_2: "사주 입력 2단계(생일)까지", wz_3: "사주 입력 3단계(시각)까지", wz_4: "사주 입력 4단계(성별)까지", wz_5: "사주 입력 5단계(질문)까지", wz_all: "사주 '한 번에 입력' 누름", saju_go: "사주 보기 누름", sum_img: "한 장 요약 이미지 저장", chap_2: "사주 결과 2장 펼침", chap_3: "사주 결과 3장 펼침", chap_4: "사주 결과 4장 펼침", chap_all: "사주 결과 '한 번에 다 보기'", topic_in: "주제 입구(?q=)로 들어옴", person_save: "홈에서 생일 저장", person_use: "저장한 생일로 보기", image_save: "이미지 저장", js_error: "스크립트 오류" };
   const table = (head, list) => `<table><tr>${head.map(h => `<th>${h}</th>`).join("")}</tr>${list.join("") || `<tr><td colspan="${head.length}" class="mu">아직 기록 없음</td></tr>`}</table>`;
   const kpi = (label, v, unit = "") => `<div class="k"><span>${label}</span><b>${v.toLocaleString("ko-KR")}${unit}</b></div>`;
 

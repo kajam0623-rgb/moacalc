@@ -5260,7 +5260,7 @@ fs.writeFileSync(path.join(OUT, INDEXNOW_KEY+".txt"), INDEXNOW_KEY);
 // Cloudflare(wrangler.jsonc) 용 — vercel.json 의 경로 리다이렉트·캐시 헤더를 옮긴 것.
 // 호스트 리다이렉트(www→apex)는 이 파일로 안 되고 Cloudflare 대시보드 Redirect Rule 몫이다.
 // html_handling:"none" 은 / 에서 index.html 을 못 찾는다 — 200 재작성으로 붙인다
-fs.writeFileSync(path.join(OUT,"_redirects"), "/ /index.html 200\n/lotto.html / 301\n/draw.html / 301\n/ladder.html / 301\n");
+fs.writeFileSync(path.join(OUT,"_redirects"), "/ /index.html 200\n/preview /preview/ 301\n/preview/ /preview/index.html 200\n/lotto.html / 301\n/draw.html / 301\n/ladder.html / 301\n");
 fs.writeFileSync(path.join(OUT,"404.html"), notFoundPage());
 fs.writeFileSync(path.join(OUT,"_headers"),
   "/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: SAMEORIGIN\n  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()\n" +
@@ -5303,6 +5303,9 @@ if (fs.existsSync(IMG_SRC)) {
   })(IMG_SRC, path.join(OUT,"img"));
   console.log("   이미지 복사:", n, "개");
 }
+// 2027 맞춤 PDF 무료 맛보기 1쪽(2026-12-02, 원본 ciclo-reports/bosal-preview) → site/preview/. 문의 주소는 저장소에 두지 않고 여기서 넣는다
+fs.cpSync(path.join(DIR,"preview"), path.join(OUT,"preview"), { recursive: true });
+{ const f = path.join(OUT,"preview","index.html"); fs.writeFileSync(f, fs.readFileSync(f,"utf8").split("__CONTACT__").join(CONTACT_EMAIL)); }
 { // 음력 생일 입력(2026-10-28): 홈·SEO 위젯의 숫자 생일칸에 '음력 생일이에요' 체크 — lunar_in.js 를 붙인다
   fs.copyFileSync(path.join(__dirname, "lunar_in.js"), path.join(OUT, "lunar-in.js"));
   let n = 0;

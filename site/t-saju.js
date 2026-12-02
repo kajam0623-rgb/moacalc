@@ -660,13 +660,13 @@ TOOLS.push({id:"saju",cat:"재미·운세",icon:"",name:"사주팔자 만세력"
         'background:var(--surface-2);color:var(--ink);font:inherit;font-weight:700;border-radius:10px;cursor:pointer">'+
         'PDF로 저장 · 인쇄</button>'+
         '<div style="color:var(--muted);font-size:12px;margin-top:6px">인쇄 창에서 대상을 “PDF로 저장”으로 고르면 됩니다.</div></div>'+
-        '<div class="pdfw" style="text-align:center;margin:14px 0 4px;padding:14px;border:1px dashed var(--line-2);border-radius:12px"><b>2027년 달마다 운세까지 담은 자세한 사주 PDF</b><div style="color:var(--muted);font-size:13px;margin:4px 0 10px">이 결과에 12달 흐름·대운 풀이를 더해 한 권으로 정리해 드려요.</div>'+
-        '<button type="button" id="pdfw" style="padding:11px 20px;border:0;background:var(--accent,#c8863a);color:#fff;font:inherit;font-weight:800;border-radius:10px;cursor:pointer">자세한 PDF 받기 · 4,900원</button><div id="pdfw-msg" style="font-size:13px;margin-top:8px" hidden>아직 준비 중이에요. 원하시는 분이 많으면 서둘러 만들게요. 결제는 되지 않았어요.</div></div>'+
+        '<div class="pdfw" style="text-align:center;margin:14px 0 4px;padding:14px;border:1px dashed var(--line-2);border-radius:12px"><b>2027 신년운세 정미년 사주 17쪽 맞춤 PDF (절기 12개월)</b><div style="color:var(--muted);font-size:13px;margin:4px 0 10px">1인 5,000원 · 2인·커플 8,900원 · 가족 4인 14,900원<br>리틀리에서 결제하면 24시간 안에 PDF로 보내드려요.</div>'+
+        '<a id="pdfw" href="https://litt.ly/dongnebosal/sale/47MizvL" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:11px 20px;border:0;background:var(--accent,#c8863a);color:#fff;font-weight:800;border-radius:10px;text-decoration:none">리틀리에서 신청하기</a><div style="font-size:13px;margin-top:8px"><a href="/preview/">무료 맛보기 1쪽 먼저 보기</a></div></div>'+
         '<p class="note">'+p.tti+'띠 · 절기(태양황경) 기반 만세력 · 진태양시 보정 '+(corr?"적용":"미적용")+'. 타고난 힘의 세기는 태어난 달과 날의 자리를 무겁게 쳐서 재고, 받쳐 주는 기운은 넘치면 덜고 덜 찼으면 채우는 기준으로 골랐습니다. 전통 명리학의 해석 틀에 따른 참고용 풀이입니다.</p>';
       var pdfBtn=el.querySelector("#pdf");
       if(pdfBtn)pdfBtn.addEventListener("click",function(){track("saju_print",{});window.print();});
       var pdfW=el.querySelector("#pdfw");
-      if(pdfW)pdfW.addEventListener("click",function(){if(!pdfW.dataset.on){pdfW.dataset.on=1;track("pdf_want",{});}el.querySelector("#pdfw-msg").hidden=false;});
+      if(pdfW)pdfW.addEventListener("click",function(){if(!pdfW.dataset.on){pdfW.dataset.on=1;track("pdf_want",{});}});
       iljuCardKey(el.querySelector(".ilc-slot"),ilKey(p.d.s,p.d.b),1);
       // 한 장 요약의 일주 별명(sj/ilju.json 의 t) — 일주 카드와 같은 데이터를 같은 캐시(IL_DATA)로 쓴다
       (function(){var mo=el.querySelector(".sj-sum .ss-mo");if(mo)mo.innerHTML=sjMonthSvg(MSC);})();
