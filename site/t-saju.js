@@ -613,6 +613,9 @@ TOOLS.push({id:"saju",cat:"재미·운세",icon:"",name:"사주팔자 만세력"
         '<p>넣어 주신 생년월일은 이 기기 안에서만 계산했고 서버로 보내지 않았습니다. 잘못 넣었다면 위 칸을 고쳐 다시 보세요.</p></div>'+termWarn+
         sjSumHtml({p:p,cnt:cnt,G:G,strong:st.strong,yEl:yEl,nm:nmHon(nm),hasH:!!p.h,traits:TRAITS})+
         sjGridHtml(p,"날 자리(나)")+
+        // 맨 끝 신청 상자까지 내려오는 사람이 드물어(폰 약 11,000px 아래) 요약 바로 밑에 한 줄 더 둔다(2026-12-04)
+        '<div class="pdfw-top" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:12px 0;padding:12px 14px;border:1px dashed var(--line-2);border-radius:12px"><div style="font-size:14px"><b>2027 신년운세 17쪽 맞춤 PDF</b><div style="color:var(--muted);font-size:12.5px">1인 5,000원 · 24시간 안에 보내드려요 · <a href="/preview/">맛보기</a></div></div>'+
+        '<a class="pdfw-go" href="https://litt.ly/dongnebosal/sale/47MizvL" target="_blank" rel="noopener noreferrer" style="padding:9px 16px;background:var(--accent,#c8863a);color:#fff;font-weight:800;border-radius:10px;text-decoration:none;white-space:nowrap">신청하기</a></div>'+
         goodsRow(yEl)+   // 접힌 칸 안이면 아무도 못 본다 — 명식 표 바로 아래, 늘 보이는 자리
         '<div class="sj-char"><img src="img/char/el-'+EL_EN[SJ_EL[SJ_ES[ds]]]+'-'+(male?"m":"f")+'.webp" alt="'+SJ_EL[SJ_ES[ds]]+' 오행 캐릭터" loading="lazy" onerror="this.closest(\'.sj-char\').remove()">'+
         '<div class="cap"><div class="t">'+SJ_EL[SJ_ES[ds]]+'('+SJ_SH[ds]+') 일간 · '+(male?"남":"여")+'</div><div class="n">'+ST_TITLE[ds][0]+'</div>'+
@@ -665,8 +668,8 @@ TOOLS.push({id:"saju",cat:"재미·운세",icon:"",name:"사주팔자 만세력"
         '<p class="note">'+p.tti+'띠 · 절기(태양황경) 기반 만세력 · 진태양시 보정 '+(corr?"적용":"미적용")+'. 타고난 힘의 세기는 태어난 달과 날의 자리를 무겁게 쳐서 재고, 받쳐 주는 기운은 넘치면 덜고 덜 찼으면 채우는 기준으로 골랐습니다. 전통 명리학의 해석 틀에 따른 참고용 풀이입니다.</p>';
       var pdfBtn=el.querySelector("#pdf");
       if(pdfBtn)pdfBtn.addEventListener("click",function(){track("saju_print",{});window.print();});
-      var pdfW=el.querySelector("#pdfw");
-      if(pdfW)pdfW.addEventListener("click",function(){if(!pdfW.dataset.on){pdfW.dataset.on=1;track("pdf_want",{});}});
+      var pdfOn=0;
+      el.querySelectorAll("#pdfw,.pdfw-go").forEach(function(a){a.addEventListener("click",function(){if(!pdfOn){pdfOn=1;track("pdf_want",{at:a.id?"bottom":"top"});}});});
       iljuCardKey(el.querySelector(".ilc-slot"),ilKey(p.d.s,p.d.b),1);
       // 한 장 요약의 일주 별명(sj/ilju.json 의 t) — 일주 카드와 같은 데이터를 같은 캐시(IL_DATA)로 쓴다
       (function(){var mo=el.querySelector(".sj-sum .ss-mo");if(mo)mo.innerHTML=sjMonthSvg(MSC);})();
