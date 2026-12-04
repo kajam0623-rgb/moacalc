@@ -5086,6 +5086,20 @@ function nvPlace(h) {
     ? h.replace("제공받습니다.</p><!--/cp-->", "제공받습니다. " + NV.disclosure + "</p><!--/cp-->")
     : h.replace('<main id="main">', `<main id="main"><!--cp--><p class="cpx">${NV.disclosure}</p><!--/cp-->`);
 }
+/* 2027 맞춤 PDF 배너(2026-12-04, 사용자 "PDF 파는 게 유일한 수익 광고, 잘 보이는 곳에"). 쿠팡을 뺀(NO_CP) 자리 —
+   위: 본문 첫 소제목(section·h2) 앞 = 첫 화면 문구 바로 밑, 아래: </main> 앞. 사주 쪽은 결과 안에 따로 있어 뺀다 */
+const PDF_URL = "https://litt.ly/dongnebosal/sale/47MizvL";
+const PDF_CSS = `<style>.pdfb{display:flex;align-items:center;gap:14px;margin:18px 0;padding:16px 18px;border-radius:14px;background:#1f2a4a;color:#f3ead6;text-decoration:none!important}.pdfb:hover{background:#263359}.pdfb .pb-t{flex:1;min-width:0}.pdfb b{display:block;font-size:16px;color:#fff}.pdfb small{display:block;font-size:13px;color:#d8c9a3;margin-top:3px}.pdfb .pb-go{flex:none;padding:9px 14px;border-radius:10px;background:#c9962f;color:#1f2a4a;font-weight:800;font-size:14px;white-space:nowrap}</style>`;
+const pdfBox = (pos, t, s) => `<!--cp-->${pos === "top" ? PDF_CSS : ""}<a class="pdfb" href="${PDF_URL}" target="_blank" rel="noopener" onclick="try{navigator.sendBeacon(&quot;/api/hit&quot;,JSON.stringify({e:&quot;pdf_ad&quot;}))}catch(x){}"><span class="pb-t"><b>${t}</b><small>${s}</small></span><span class="pb-go">신청하기</span></a><!--/cp-->`;
+function pdfPlace(h) {
+  const a = h.indexOf('<main id="main">'), z = h.lastIndexOf("</main>");
+  if (a < 0 || z < a) return h;
+  const top = pdfBox("top", "내 생일로 보는 2027 신년운세 17쪽 PDF", "정미년 열두 달 흐름 · 1인 5,000원 · 24시간 안에 보내드려요");
+  const bot = pdfBox("bot", "2027년, 내 사주로 미리 보기", "17쪽 맞춤 PDF · 커플 8,900원 · 가족 4인 14,900원");
+  const m = /<section\b|<h2\b/.exec(h.slice(a, z));
+  const i = m ? a + m.index : a + 16;
+  return h.slice(0, i) + top + h.slice(i, z) + bot + h.slice(z);
+}
 function placeAds() {
   for (const f of fs.readdirSync(OUT)) { if (!f.endsWith(".html") || !LOW_INDEX.test(f)) continue;
     const p = path.join(OUT, f), h = fs.readFileSync(p, "utf8");
@@ -5108,6 +5122,7 @@ function placeAds() {
       const a = out.indexOf('<main id="main">') + 16, z = out.indexOf("</main>");
       out = out.slice(0, a) + CP_TOP + out.slice(a, z) + cpRow(parseInt(hash8(f), 16)) + CP_BANNER + out.slice(z);
     }
+    if (!skip && NO_CP && f !== "saju.html") out = pdfPlace(out);
     if (!/^flower-\d{4}\.html$/.test(f)) out = nvPlace(out);   // 날짜별 탄생화 366쪽은 뺀다(사용자 11-22)
     if (out.includes('class="nvb"')) nvOn++;
     fs.writeFileSync(p, out);

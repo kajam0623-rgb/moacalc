@@ -3636,11 +3636,12 @@
         // 이 정보로 풀었다 — 넣은 값을 먼저 되보여 준다(잘못 넣었으면 바로 알 수 있게). 생일은 서버로 가지 않는다
         '<div class="sj-confirm"><div class="k">이 정보로 풀었습니다</div><b>양력 '+y+'년 '+mo+'월 '+d+'일 · '+(B.exact?B.exact+' (적어 주신 시각)':h==null?'태어난 시각 모름':escH(tLab))+' · '+(male?'남':'여')+'</b>'+
         '<p>넣어 주신 생년월일은 이 기기 안에서만 계산했고 서버로 보내지 않았습니다. 잘못 넣었다면 위 칸을 고쳐 다시 보세요.</p></div>'+termWarn+
+        // 2027 맞춤 PDF = 유일한 수익(2026-12-04 사용자). 맨 끝 상자는 폰 약 11,000px 아래라 확인 카드 바로 밑, 결과 맨 위에 둔다
+        '<a class="pdfw-go" href="https://litt.ly/dongnebosal/sale/47MizvL" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:14px;margin:12px 0;padding:16px 18px;border-radius:14px;background:#1f2a4a;color:#f3ead6;text-decoration:none">'+
+        '<span style="flex:1;min-width:0"><b style="display:block;font-size:16px;color:#fff">'+(nmHon(nm)?escH(nmHon(nm))+', ':'')+'2027년 열두 달을 17쪽 PDF로</b><small style="display:block;font-size:13px;color:#d8c9a3;margin-top:3px">지금 넣은 생일 그대로 · 1인 5,000원 · 24시간 안에 보내드려요</small></span>'+
+        '<span style="flex:none;padding:9px 14px;border-radius:10px;background:#c9962f;color:#1f2a4a;font-weight:800;font-size:14px;white-space:nowrap">신청하기</span></a>'+
         sjSumHtml({p:p,cnt:cnt,G:G,strong:st.strong,yEl:yEl,nm:nmHon(nm),hasH:!!p.h,traits:TRAITS})+
         sjGridHtml(p,"날 자리(나)")+
-        // 맨 끝 신청 상자까지 내려오는 사람이 드물어(폰 약 11,000px 아래) 요약 바로 밑에 한 줄 더 둔다(2026-12-04)
-        '<div class="pdfw-top" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:12px 0;padding:12px 14px;border:1px dashed var(--line-2);border-radius:12px"><div style="font-size:14px"><b>2027 신년운세 17쪽 맞춤 PDF</b><div style="color:var(--muted);font-size:12.5px">1인 5,000원 · 24시간 안에 보내드려요 · <a href="/preview/">맛보기</a></div></div>'+
-        '<a class="pdfw-go" href="https://litt.ly/dongnebosal/sale/47MizvL" target="_blank" rel="noopener noreferrer" style="padding:9px 16px;background:var(--accent,#c8863a);color:#fff;font-weight:800;border-radius:10px;text-decoration:none;white-space:nowrap">신청하기</a></div>'+
         goodsRow(yEl)+   // 접힌 칸 안이면 아무도 못 본다 — 명식 표 바로 아래, 늘 보이는 자리
         '<div class="sj-char"><img src="img/char/el-'+EL_EN[SJ_EL[SJ_ES[ds]]]+'-'+(male?"m":"f")+'.webp" alt="'+SJ_EL[SJ_ES[ds]]+' 오행 캐릭터" loading="lazy" onerror="this.closest(\'.sj-char\').remove()">'+
         '<div class="cap"><div class="t">'+SJ_EL[SJ_ES[ds]]+'('+SJ_SH[ds]+') 일간 · '+(male?"남":"여")+'</div><div class="n">'+ST_TITLE[ds][0]+'</div>'+
