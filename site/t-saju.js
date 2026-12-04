@@ -613,7 +613,7 @@ TOOLS.push({id:"saju",cat:"재미·운세",icon:"",name:"사주팔자 만세력"
         '<p>넣어 주신 생년월일은 이 기기 안에서만 계산했고 서버로 보내지 않았습니다. 잘못 넣었다면 위 칸을 고쳐 다시 보세요.</p></div>'+termWarn+
         // 2027 맞춤 PDF = 유일한 수익(2026-12-04 사용자). 맨 끝 상자는 폰 약 11,000px 아래라 확인 카드 바로 밑, 결과 맨 위에 둔다
         '<a class="pdfw-go" href="https://litt.ly/dongnebosal/sale/47MizvL" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:14px;margin:12px 0;padding:16px 18px;border-radius:14px;background:#1f2a4a;color:#f3ead6;text-decoration:none">'+
-        '<span style="flex:1;min-width:0"><b style="display:block;font-size:16px;color:#fff">'+(nmHon(nm)?escH(nmHon(nm))+', ':'')+'2027년 열두 달을 17쪽 PDF로</b><small style="display:block;font-size:13px;color:#d8c9a3;margin-top:3px">지금 넣은 생일 그대로 · 1인 5,000원 · 24시간 안에 보내드려요</small></span>'+
+        '<span style="flex:1;min-width:0"><b style="display:block;font-size:16px;color:#fff">'+(nmHon(nm)?escH(nmHon(nm))+'의 길일은?':'나의 길일은?')+'</b><small style="display:block;font-size:13px;color:#d8c9a3;margin-top:3px">2027년 만세력으로 보는 신년운세! · 17쪽 PDF 1인 5,000원</small></span>'+
         '<span style="flex:none;padding:9px 14px;border-radius:10px;background:#c9962f;color:#1f2a4a;font-weight:800;font-size:14px;white-space:nowrap">신청하기</span></a>'+
         sjSumHtml({p:p,cnt:cnt,G:G,strong:st.strong,yEl:yEl,nm:nmHon(nm),hasH:!!p.h,traits:TRAITS})+
         sjGridHtml(p,"날 자리(나)")+

@@ -5094,8 +5094,8 @@ const pdfBox = (pos, t, s) => `<!--cp-->${pos === "top" ? PDF_CSS : ""}<a class=
 function pdfPlace(h) {
   const a = h.indexOf('<main id="main">'), z = h.lastIndexOf("</main>");
   if (a < 0 || z < a) return h;
-  const top = pdfBox("top", "내 생일로 보는 2027 신년운세 17쪽 PDF", "정미년 열두 달 흐름 · 1인 5,000원 · 24시간 안에 보내드려요");
-  const bot = pdfBox("bot", "2027년, 내 사주로 미리 보기", "17쪽 맞춤 PDF · 커플 8,900원 · 가족 4인 14,900원");
+  const top = pdfBox("top", "나의 길일은?", "2027년 만세력으로 보는 신년운세! · 17쪽 PDF 1인 5,000원");
+  const bot = pdfBox("bot", "나의 길일은?", "2027년 만세력으로 보는 신년운세! · 커플 8,900원 · 가족 4인 14,900원");
   const m = /<section\b|<h2\b/.exec(h.slice(a, z));
   const i = m ? a + m.index : a + 16;
   return h.slice(0, i) + top + h.slice(i, z) + bot + h.slice(z);
