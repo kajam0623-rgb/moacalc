@@ -1736,6 +1736,7 @@ function zodiacPage(z, i){
       `<p style="margin-bottom:10px"><b>육합 — ${esc(z.match.hap)}</b><br>${z.match.hapWhy}</p>`+
       `<p style="margin-bottom:10px"><b>충 — ${esc(z.match.hard.join(", "))}</b><br>${z.match.hardWhy}</p><p style="color:var(--muted);font-size:13px;margin:8px 0 0">${z.ko}띠와 열두 띠 모두의 궁합은 <a href="tti-gunghap-${z.en}.html">${z.ko}띠 궁합</a>에서 한눈에 볼 수 있습니다.</p></div></section>`+
       `<section class="guide"><h2>${z.ko}띠의 2027 정미년</h2><div class="intro" style="margin-top:0">${para(z.y2027)}<p style="color:var(--muted);font-size:13px;margin:8px 0 0">12띠를 한 장에서 견주려면 <a href=\"column-zodiac-2027.html\">2027 정미년 한눈에</a> 표를 보세요.</p>`+
+      `<p style="margin:10px 0 0"><a href="tti2027-${z.en}.html"><b>2027년 ${z.ko}띠 운세 자세히 보기 →</b></a></p>`+
       `<p style="margin:10px 0 0"><b>${z.ko}띠 년생별 2027년 운세</b> — ${NYB.YEARS.filter(y => ((y - 4) % 12 + 12) % 12 === i).map(y => `<a href="${nybUrl(y)}">${y}년생</a>`).join(" · ")} · <a href="samjae.html">삼재 계산기</a> · <a href="tti.html">띠 순서·나이표</a></p></div></section>`+
       `<section class="guide"><h2>${z.ko}띠의 2026 병오년</h2><div class="intro" style="margin-top:0">${para(z.y2026)}</div></section>`,
     faq:[
@@ -3371,6 +3372,7 @@ function mansePage(p){
       `<section class="guide"><h2>${p.mo}월은 사주에서 ${T.ji}월 — 이 달에 태어난 사람</h2>`+
       `<div class="intro" style="margin-top:0"><p>${jeol.at.d}일 ${hhmm(jeol.at)} 전 출생은 ${gz(P1.m)}(${gzh(P1.m)}), 이후 출생은 ${gz(P2.m)}(${gzh(P2.m)}) 월주로 확인하세요. 월지 ${ENGINE.SJ_BH[P2.m.b]}의 지장간은 ${ENGINE.SJ_JJG[P2.m.b].map(([s]) => ENGINE.SJ_SH[s] + ENGINE.SJ_S[s]).join("·")}입니다. <a href="saju.html">생년월일시로 전체 명식 보기</a></p></div></section>`+
 
+      (p.y===2027||(p.y===2026&&p.mo===12) ? `<section class="guide"><h2>2027 정미년 운세 한눈에</h2><p style="margin:0 0 10px">2027년은 정미년, 붉은 양의 해입니다. 띠마다 한 해 흐름은 아래에서 볼 수 있습니다.</p><div class="sibs">${ZODIAC_PAGES.map(q=>`<a href="tti2027-${q.en}.html">2027년 ${q.ko}띠 운세</a>`).join("")}</div><div style="margin-top:8px">${SEASON_LINKS}</div></section>` : "")+
       `<section class="guide"><h2>앞뒤 달 만세력</h2><div class="sibs">`+
       (inRange(prev) ? `<a href="manse-${enOf(prev)}.html">← ${prev.y}년 ${prev.mo}월</a>` : "")+
       `<span class="cur">${p.y}년 ${p.mo}월</span>`+
