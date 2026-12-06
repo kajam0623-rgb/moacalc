@@ -1766,7 +1766,7 @@ const ipchunText = ip => ipchunShort(ip) + (ip.then ? `(그해 한국 시계 기
 // Decade groups for the complete birth-year index on the new-year hub.
 const nybGrid = () => '<div class="nybg">' + [1950, 1960, 1970, 1980, 1990, 2000].map(d => `<div class="nybg-r"><b>${d}년대</b><div class="sibs">` +
   NYB.YEARS.filter(x => x >= d && x < d + 10).map(x => `<a href="${nybUrl(x)}">${String(x).slice(2)}년생</a>`).join("") + '</div></div>').join("") + '</div>';
-const SEASON_LINKS = `<div class="sibs"><a href="tti.html">띠 순서·띠 계산기</a><a href="newyear.html">2027 신년운세</a><a href="tti2027.html">2027년 띠별 운세</a><a href="tti-color.html">띠 색깔</a><a href="newyear.html#by-year">년생별 2027 운세</a><a href="samjae.html">삼재 계산기</a><a href="tojeong.html">2027 토정비결</a><a href="column-zodiac-2027.html">2027 정미년 한눈에</a><a href="zodiacfortune.html">띠별 운세</a><a href="calendar-2027.html">2027년 달력</a></div>`;
+const SEASON_LINKS = `<div class="sibs"><a href="tti.html">띠 순서·띠 계산기</a><a href="newyear.html">2027 신년운세</a><a href="tti2027.html">2027년 띠별 운세</a><a href="tti-color.html">띠 색깔</a><a href="newyear.html#by-year">년생별 2027 운세</a><a href="samjae.html">삼재 계산기</a><a href="tojeong.html">2027 토정비결</a><a href="column-zodiac-2027.html">2027 정미년 한눈에</a><a href="zodiacfortune.html">띠별 운세</a><a href="calendar-2027.html">2027년 달력</a><a href="seollal-2027.html">2027 설날·설 연휴</a></div>`;
 
 // 년생별 유명인(2026-10-10) — 네이버 92년생연예인 1,280·95년생 1,240·90년생 1,220·99/97년생 1,090·85년생 1,050. 'OO년생'은 달력 연도라 생일 연도 그대로, 유명한 순 20명
 let CELEB_BY_YEAR = null;
@@ -2265,7 +2265,7 @@ function cal2027Page() {
       `<p style="color:var(--muted);font-size:13px;margin:10px 0 0">연차 이틀(9월 13일·17일)을 쓰면 9월 11일(토)부터 19일(일)까지 9일을 쉽니다.</p></div>` +
       `<section class="guide"><h2>2027년 달력 — 1월부터 12월까지</h2><p style="color:var(--muted);font-size:13px;margin:0 0 10px">빨간 날은 공휴일·일요일, 밑줄 친 날은 손 없는 날, 작은 글씨는 공휴일·24절기·음력 1일과 15일입니다. 달 이름을 누르면 그달 날짜별 일진·음력이 있는 만세력으로 갑니다.</p><div class="c-grid">${Array.from({ length: 12 }, (_, i) => month(i + 1)).join("")}</div></section>` +
       `<section class="guide"><h2>2027년 공휴일·대체공휴일 날짜</h2><div class="sjt-wrap"><table class="c-hol" style="width:100%;border-collapse:collapse">${holRows}</table></div><p style="color:var(--muted);font-size:13px;margin:8px 0 0">우주항공청이 2026년 6월 29일 발표한 2027년도 월력요항과 한국천문연구원 달력자료를 기준으로 했습니다. 현충일(6월 6일, 일요일)은 대체공휴일이 없습니다.</p></section>` +
-      sec("2027년 설날과 추석", para(`2027년 설날은 2월 7일 일요일입니다. 설 연휴가 일요일과 겹쳐 연휴 다음 날인 2월 9일 화요일이 대체공휴일이 되어, 2월 6일 토요일부터 9일까지 나흘을 쉽니다.\n2027년 추석은 9월 15일 수요일이고, 연휴는 9월 14일 화요일부터 16일 목요일까지입니다. 주말과 떨어져 있어 앞뒤 월요일·금요일에 연차를 붙이면 긴 연휴를 만들 수 있습니다.`)) +
+      sec("2027년 설날과 추석", para(`<a href="seollal-2027.html">2027년 설날</a>은 2월 7일 일요일입니다. 설 연휴가 일요일과 겹쳐 연휴 다음 날인 2월 9일 화요일이 대체공휴일이 되어, 2월 6일 토요일부터 9일까지 나흘을 쉽니다.\n2027년 추석은 9월 15일 수요일이고, 연휴는 9월 14일 화요일부터 16일 목요일까지입니다. 주말과 떨어져 있어 앞뒤 월요일·금요일에 연차를 붙이면 긴 연휴를 만들 수 있습니다.`)) +
       sec("대체공휴일은 언제 생기나요", para(`설·추석 연휴가 일요일이나 다른 공휴일과 겹치면 연휴 다음 첫 평일이 대체공휴일이 됩니다. 삼일절·노동절·어린이날·제헌절·광복절·개천절·한글날·부처님오신날·성탄절은 토요일이나 일요일과 겹칠 때 다음 월요일이 대체공휴일입니다.\n2027년에는 설날·노동절·제헌절·광복절·개천절·한글날·성탄절에 대체공휴일이 붙어 모두 7일입니다. 신정과 현충일은 대체공휴일이 없습니다.`)) +
       sec("날짜로 이어 보기", `<p style="margin-bottom:10px">이사·결혼 날짜는 <a href="sonless.html">손 없는 날 달력</a>, 음력 생일은 <a href="lunar.html">음력 계산기</a>, 2027년 띠와 나이는 <a href="tti.html">띠 계산기</a>, 새해 흐름은 <a href="newyear.html">2027 신년운세</a>와 <a href="tojeong.html">2027 토정비결</a>에서 볼 수 있습니다. 2027년은 정미년 양띠 해이고, 띠가 바뀌는 입춘은 2월 4일입니다.</p>`),
     faq: [
@@ -2274,6 +2274,49 @@ function cal2027Page() {
       ["2027년 추석 연휴는 언제인가요?", "9월 14일 화요일부터 16일 목요일까지이고, 추석은 9월 15일 수요일입니다."],
       ["2027년 대체공휴일은 언제인가요?", "2월 9일(설날), 5월 3일(노동절), 7월 19일(제헌절), 8월 16일(광복절), 10월 4일(개천절), 10월 11일(한글날), 12월 27일(성탄절) 모두 7일입니다."],
       ["노동절과 제헌절도 쉬나요?", "네, 2027년 월력요항에 노동절(5월 1일)과 제헌절(7월 17일)이 공휴일로 들어 있고, 둘 다 토요일이라 5월 3일과 7월 19일이 대체공휴일입니다. 회사마다 적용이 다를 수 있으니 근무 규정을 확인하세요."]],
+    sibTitle: "2027 정미년 함께 보기", sibs: SEASON_LINKS,
+    related: ["lunar", "newyear", "tojeong", "todayfortune"] });
+}
+
+// ── 2027 설날(seollal-2027.html, 2026-12-07) — 네이버 2027설날 6.07만·2027년설날 2.2만·2027구정 1.19만·2027년설날연휴 8.6천·2027설연휴 5천.
+// 날짜는 MANSE_CAL 음력 1월 1일로 계산하고, 2027년 연휴는 HOL_2027(월력요항)과 맞는지 빌드 때 검산한다.
+function seol2027Page() {
+  const WD = "일월화수목금토";
+  const seol = y => { MANSE_CAL.setLunarDate(y, 1, 1, false); const s = MANSE_CAL.getSolarCalendar(); return new Date(s.year, s.month - 1, s.day); };
+  const fmt = d => `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일(${WD[d.getDay()]})`;
+  const s27 = seol(2027);
+  if (s27.getMonth() !== 1 || s27.getDate() !== 7 || Object.fromEntries(HOL_2027)["2-7"] !== "설날") throw new Error("2027 설날 검산 실패");
+  const GZ = y => "갑을병정무기경신임계"[(y - 4) % 10] + "자축인묘진사오미신유술해"[(y - 4) % 12];
+  const TTI = y => ["쥐","소","범","토끼","용","뱀","말","양","원숭이","닭","개","돼지"][(y - 4) % 12];
+  const yrs = [2025, 2026, 2027, 2028, 2029, 2030];
+  const rows = yrs.map(y => { const d = seol(y), a = new Date(d - 864e5), b = new Date(+d + 864e5);
+    return `<tr${y === 2027 ? ' style="font-weight:700"' : ""}><td>${y}년</td><td>${d.getMonth() + 1}월 ${d.getDate()}일(${WD[d.getDay()]})</td><td>${a.getMonth() + 1}월 ${a.getDate()}일 ~ ${b.getMonth() + 1}월 ${b.getDate()}일</td><td>${GZ(y)}년 ${TTI(y)}띠</td></tr>`; }).join("");
+  const s28 = seol(2028);
+  const sec = (h, body) => `<section class="guide"><h2>${h}</h2><div class="intro" style="margin-top:0">${body}</div></section>`;
+  return seoPage({
+    crumb: "2027년 설날", date: "2026-12-07",
+    title: "2027 설날은 2월 7일 — 설 연휴 2월 6~9일, 대체공휴일·구정 날짜 | 동네보살",
+    desc: "2027년 설날(구정)은 2월 7일 일요일입니다. 설 연휴는 2월 6일 토요일부터 대체공휴일 9일 화요일까지 4일이고, 연차 3일을 붙이면 9일을 쉽니다.",
+    url: `${DOMAIN}/seollal-2027.html`, img: "img/tool/h-lunar.webp", hero: "img/tool/h-lunar.webp",
+    h1: "2027 설날 — 2월 7일 일요일, 연휴는 6일부터 9일까지", sub: "음력 정미년 1월 1일 · 우주항공청 2027년도 월력요항 기준",
+    parent: "calendar-2027.html", parentName: "2027년 달력", tool: "manse", noTool: true,
+    tags: ["2027 설날", "2027년 설날", "2027 구정", "2027 설 연휴", "2027년 설날 연휴", "2027 설날 대체공휴일", "설날 날짜", "2028 설날"],
+    body: `<div class="exbox"><h2>2027년 설날 한눈에</h2>` +
+      [["설날", `${fmt(s27)} · 음력 정미년 1월 1일`], ["설 연휴", "2월 6일(토) ~ 9일(화) · 4일"], ["대체공휴일", "2월 9일(화) — 연휴 가운데 설날이 일요일과 겹쳐서"],
+        ["연차 붙이면", "2월 10~12일(수~금) 3일 → 2월 6일(토)부터 14일(일)까지 9일"], ["2028년 설날", fmt(s28)]]
+        .map(r => `<div class="row"><span>${r[0]}</span><b>${r[1]}</b></div>`).join("") + `</div>` +
+      sec("2027년 설 연휴는 왜 4일인가요", para(`설 연휴는 설날 앞뒤 하루씩 사흘입니다. 2027년에는 2월 6일 토요일, 7일 일요일(설날), 8일 월요일입니다.\n연휴 가운데 설날 7일이 일요일과 겹치기 때문에, 연휴가 끝난 다음 첫 평일인 2월 9일 화요일이 대체공휴일이 됩니다. 그래서 토요일부터 화요일까지 나흘을 쉽니다. 첫날 6일이 토요일과 겹치는 것은 대체공휴일 대상이 아닙니다.`)) +
+      sec("연차를 쓰면 며칠까지 쉬나요", para(`9일 화요일 뒤로 수·목·금 사흘(2월 10~12일)에 연차를 쓰면 13일 토요일, 14일 일요일과 이어져 2월 6일부터 14일까지 9일을 쉽니다.\n하루만 쓴다면 연휴 앞 2월 5일 금요일을 쉬어 5일부터 9일까지 닷새를 만들 수 있습니다. 공휴일·대체공휴일 적용은 회사 규정에 따라 다를 수 있으니 근무 규정을 먼저 확인하세요.`)) +
+      `<section class="guide"><h2>해마다 설날 날짜 (2025~2030)</h2><div class="sjt-wrap"><table class="sjt"><thead><tr><th scope="col">해</th><th scope="col">설날</th><th scope="col">설 연휴(앞뒤 하루)</th><th scope="col">간지·띠</th></tr></thead><tbody>${rows}</tbody></table></div><p style="color:var(--muted);font-size:13px;margin:8px 0 0">설날은 음력 1월 1일이라 양력 날짜가 해마다 바뀝니다. 위 날짜는 음력 1월 1일을 양력으로 바꾼 것이고, 대체공휴일은 해마다 따로 정해집니다.</p></section>` +
+      sec("구정과 신정은 무엇이 다른가요", para(`구정은 음력 1월 1일, 곧 설날을 부르던 말이고 신정은 양력 1월 1일입니다. 지금 공식 이름은 설날이고, 2027년 구정이 바로 2월 7일입니다.\n신정은 1월 1일 하루만 공휴일이고, 설날은 앞뒤 하루를 더해 사흘을 쉽니다.`)) +
+      sec("설날부터 양띠일까, 입춘부터일까", para(`2027년은 정미년, 붉은 양의 해입니다. 띠를 설날 기준으로 보면 2월 7일부터 양띠이고, 사주 달력 기준으로는 입춘인 2월 4일 오전 10시 46분부터 양띠입니다.\n그래서 2027년 2월 4~6일에 태어난 아기는 사주로는 양띠, 설날 기준으로는 말띠가 됩니다. 사주팔자는 입춘을 기준으로 하니, 띠가 헷갈리면 <a href="tti.html">띠 계산기</a>에서 생일로 확인해 보세요.`)) +
+      sec("설날 함께 보기", `<p style="margin-bottom:10px">설 연휴 전후 이사·약속 날짜는 <a href="sonless.html">손 없는 날 달력</a>, 한 해 공휴일은 <a href="calendar-2027.html">2027년 달력</a>, 새해 흐름은 <a href="newyear.html">2027 신년운세</a>·<a href="tti2027.html">2027년 띠별 운세</a>·<a href="tojeong.html">2027 토정비결</a>에서 볼 수 있습니다.</p>`),
+    faq: [
+      ["2027년 설날은 언제인가요?", "2027년 2월 7일 일요일입니다. 음력으로 정미년 1월 1일입니다."],
+      ["2027년 설 연휴는 며칠인가요?", "2월 6일 토요일부터 9일 화요일까지 4일입니다. 설날이 일요일과 겹쳐 9일이 대체공휴일입니다."],
+      ["2027년 설날 대체공휴일은 언제인가요?", "2월 9일 화요일입니다."],
+      ["2027년 구정은 언제인가요?", "구정은 설날을 부르던 말로, 2027년 구정은 2월 7일 일요일입니다."],
+      ["2028년 설날은 언제인가요?", `${fmt(s28)}입니다.`]],
     sibTitle: "2027 정미년 함께 보기", sibs: SEASON_LINKS,
     related: ["lunar", "newyear", "tojeong", "todayfortune"] });
 }
@@ -4418,7 +4461,7 @@ let sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www
   STAR_PAGES.map(s=>smUrl("star-"+s.en+".html")).join("\n")+"\n"+
   ZODIAC_PAGES.map(z=>smUrl("zodiac-"+z.en+".html")).join("\n")+"\n"+
   smUrl("samjae.html")+"\n"+smUrl("tti.html")+"\n"+NYB.YEARS.map(y=>smUrl(nybUrl(y))).join("\n")+"\n"+TTI27.PAGES.map(p=>smUrl(`tti2027-${p.en}.html`)).join("\n")+"\n"+smUrl("tti2027.html")+"\n"+smUrl("tti-color.html")+"\n"+
-  smUrl("tomorrow.html")+"\n"+smUrl("daily.html")+"\n"+smUrl("weekly.html")+"\n"+smUrl("monthly.html")+"\n"+smUrl("sonless.html")+"\n"+SONLESS_MONTHS.map(([y,m])=>smUrl(`sonless-${m}.html`)).join("\n")+"\n"+smUrl("calendar-2027.html")+"\n"+smUrl("ahopsu.html")+"\n"+smUrl("birthstone.html")+"\n"+Array.from({length:12},(_,i)=>[smUrl(`birth-${i+1}.html`),...Array.from({length:MDAYS[i]},(_,d)=>smUrl(flowerUrl(i+1,d+1)))].join("\n")).join("\n")+"\n"+smUrl("bujeok.html")+"\n"+smUrl("bed-direction.html")+"\n"+smUrl("juyeok.html")+"\n"+smUrl("celeb.html")+"\n"+smUrl("saju-job.html")+"\n"+smUrl("mbti.html")+"\n"+smUrl("sinsal.html")+"\n"+smUrl("sinsal-12.html")+"\n"+SINSAL.PAGES.map(p=>smUrl("sinsal-"+p.en+".html")).join("\n")+"\n"+smUrl("love.html")+"\n"+smUrl("lucky.html")+"\n"+smUrl("tti-gunghap.html")+"\n"+TTI.JI.map(z=>smUrl(ttiHubUrl(z.i))).join("\n")+"\n"+TTI.PAIR_LIST.map(p=>smUrl(ttiPairUrl(p.a,p.b))).join("\n")+"\n"+
+  smUrl("tomorrow.html")+"\n"+smUrl("daily.html")+"\n"+smUrl("weekly.html")+"\n"+smUrl("monthly.html")+"\n"+smUrl("sonless.html")+"\n"+SONLESS_MONTHS.map(([y,m])=>smUrl(`sonless-${m}.html`)).join("\n")+"\n"+smUrl("calendar-2027.html")+"\n"+smUrl("seollal-2027.html")+"\n"+smUrl("ahopsu.html")+"\n"+smUrl("birthstone.html")+"\n"+Array.from({length:12},(_,i)=>[smUrl(`birth-${i+1}.html`),...Array.from({length:MDAYS[i]},(_,d)=>smUrl(flowerUrl(i+1,d+1)))].join("\n")).join("\n")+"\n"+smUrl("bujeok.html")+"\n"+smUrl("bed-direction.html")+"\n"+smUrl("juyeok.html")+"\n"+smUrl("celeb.html")+"\n"+smUrl("saju-job.html")+"\n"+smUrl("mbti.html")+"\n"+smUrl("sinsal.html")+"\n"+smUrl("sinsal-12.html")+"\n"+SINSAL.PAGES.map(p=>smUrl("sinsal-"+p.en+".html")).join("\n")+"\n"+smUrl("love.html")+"\n"+smUrl("lucky.html")+"\n"+smUrl("tti-gunghap.html")+"\n"+TTI.JI.map(z=>smUrl(ttiHubUrl(z.i))).join("\n")+"\n"+TTI.PAIR_LIST.map(p=>smUrl(ttiPairUrl(p.a,p.b))).join("\n")+"\n"+
   ILGAN_PAGES.map(g=>smUrl("ilgan-"+g.en+".html")).join("\n")+"\n"+
   SIPSEONG_PAGES.map(s=>smUrl("sipseong-"+s.en+".html")).join("\n")+"\n"+
   OHAENG_PAGES.map(o=>smUrl("ohaeng-"+o.en+".html")).join("\n")+"\n"+
@@ -4938,6 +4981,7 @@ fs.writeFileSync(path.join(OUT,"tti.html"), ttiPage());
 fs.writeFileSync(path.join(OUT,"sonless.html"), sonlessPage());
 SONLESS_MONTHS.forEach(([y, m]) => fs.writeFileSync(path.join(OUT, `sonless-${m}.html`), sonlessMonthPage(y, m)));
 fs.writeFileSync(path.join(OUT,"calendar-2027.html"), cal2027Page());
+fs.writeFileSync(path.join(OUT,"seollal-2027.html"), seol2027Page());
 fs.writeFileSync(path.join(OUT,"ahopsu.html"), ahopsuPage());
 fs.writeFileSync(path.join(OUT,"birthstone.html"), birthstonePage());
 for (let m = 1; m <= 12; m++) { fs.writeFileSync(path.join(OUT, `birth-${m}.html`), birthMonthPage(m)); for (let d = 1; d <= MDAYS[m - 1]; d++) fs.writeFileSync(path.join(OUT, flowerUrl(m, d)), flowerDayPage(m, d)); }
@@ -5211,6 +5255,7 @@ const rssRows = [
   [DOMAIN + "/bujeok.html", "부적 — 합격·재물·삼재 부적 종류와 뜻", "부적의 뜻과 종류, 예부터 지니던 방법. 보살 부적 카드를 한 장 골라 카톡으로 보내 보세요."],
   [DOMAIN + "/birthstone.html", "탄생석 — 1월~12월 탄생석 의미와 색", "달마다 탄생석과 색, 전해지는 뜻. 생일을 넣으면 탄생석과 별자리를 함께 알려 드립니다."],
   [DOMAIN + "/ahopsu.html", "아홉수 계산기 — 올해·내년 아홉수 나이와 년생", "태어난 해를 넣으면 올해가 아홉수인지 세는 나이·만 나이로 알려 드립니다. 해마다 아홉수 년생 표도 함께."],
+  [DOMAIN + "/seollal-2027.html", "2027 설날은 2월 7일 — 설 연휴 2월 6~9일, 대체공휴일", "2027년 설날(구정)은 2월 7일 일요일. 설 연휴 2월 6~9일 4일, 대체공휴일 9일, 연차 3일 붙이면 9일."],
   [DOMAIN + "/calendar-2027.html", "2027년 달력 — 공휴일·대체공휴일·설날·추석 연휴", "2027년 공휴일은 일요일 포함 76일. 설 연휴 2월 6~9일, 추석 9월 14~16일, 노동절·제헌절과 대체공휴일 7일까지 달력 한 장에."],
   ...SONLESS_MONTHS.map(([y, m]) => [`${DOMAIN}/sonless-${m}.html`, `${m}월 손없는날 ${y} — 이사 날짜·요일 한눈에`, `${y}년 ${m}월 손 없는 날을 날짜·요일·음력으로 정리하고 ${m}월 이사 준비까지 담았어요.`]),
   [DOMAIN + "/sonless.html", "손 없는 날 달력 — 이번 달 이사 손없는날", "음력 끝자리가 9·0인 손 없는 날을 이번 달부터 14달 치 양력 날짜와 요일로 정리했습니다. 이사·결혼 날짜 고를 때 주말 손 없는 날을 한눈에 봅니다."],
