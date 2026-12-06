@@ -2251,10 +2251,10 @@ function cal2027Page() {
   const sec = (h, body) => `<section class="guide"><h2>${h}</h2><div class="intro" style="margin-top:0">${body}</div></section>`;
   return seoPage({
     crumb: "2027년 달력", date: "2026-10-09",
-    title: "27년 손없는날·2027년 달력 — 공휴일·대체공휴일·설날·추석 연휴, 음력 | 동네보살",
+    title: "2027년 달력·27년 손없는날 — 공휴일·대체공휴일·설날·추석 연휴, 음력 | 동네보살",
     desc: "2027년 공휴일은 일요일 포함 76일입니다. 설 연휴 2월 6~9일, 추석 9월 14~16일, 노동절·제헌절과 대체공휴일 7일까지 달력 한 장에 담았습니다.",
     url: `${DOMAIN}/calendar-2027.html`, img: "img/tool/h-lunar.webp", hero: "img/tool/h-lunar.webp",
-    h1: "27년 손없는날·2027년 달력 — 공휴일·연휴 한눈에", sub: "우주항공청 월력요항 기준 · 음력 1일·15일, 24절기, 손 없는 날 표시",
+    h1: "2027년 달력·27년 손없는날 — 공휴일·연휴 한눈에", sub: "우주항공청 월력요항 기준 · 음력 1일·15일, 24절기, 손 없는 날 표시",
     parent: "manse.html", parentName: "무료 만세력", tool: "manse", noTool: true,
     tags: ["2027년 달력", "27년 손없는날", "2027년 손없는날", "2027 공휴일", "2027 대체공휴일", "2027 설날", "2027 추석", "2027 음력 달력", "2027 연휴"],
     body: `<style>.c-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}.c-m h3{margin:0 0 6px;font-size:16px}.c-t{width:100%;border-collapse:collapse;table-layout:fixed}.c-t th{font-size:11px;color:var(--muted);font-weight:600;padding:2px 0}.c-t th:first-child,.c-t .c-h b{color:#d33}.c-t th:last-child,.c-t .c-s b{color:var(--accent)}.c-t td{vertical-align:top;text-align:center;padding:3px 0;height:38px;border-top:1px solid var(--line)}.c-t td b{display:block;font-size:13px;font-weight:600}.c-t td small{display:block;font-size:9.5px;line-height:1.15;color:var(--muted);word-break:keep-all}.c-t .c-h small{color:#d33}.c-t .c-son b{text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:3px}.c-hol td{padding:6px 8px;border-top:1px solid var(--line)}.c-hol .c-alt td{color:#d33}</style>` +
