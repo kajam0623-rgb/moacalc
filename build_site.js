@@ -991,7 +991,7 @@ const TRUST_TAROT = '<div class="trust"><span>결제·가입 없음</span><span>
 const tabbar = `<nav class="tabbar" aria-label="주요 메뉴"><a href="todayfortune.html"><i>☀</i>오늘</a><a href="saju.html"><i>☯</i>사주</a><a href="gunghap.html"><i>♥</i>궁합</a><a href="tarot.html"><i>✦</i>타로</a><a href="dict.html"><i>☰</i>사전</a></nav>`;
 const footer = `<footer class="sfoot">
 <div><img class="bosal foot-bosal" src="img/bosal/bow.webp" alt="합장하는 아기보살" loading="lazy" decoding="async" onerror="this.remove()"><div class="fbrand"><svg viewBox="0 0 36 36" width="22" height="22" aria-hidden="true"><defs><mask id="dnbsf"><rect width="36" height="36" fill="#fff"/><circle cx="24.5" cy="13" r="8.5" fill="#000"/></mask></defs><rect x="1.5" y="1.5" width="33" height="33" rx="9" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="19" cy="18.5" r="8.5" fill="#E6B25A" mask="url(#dnbsf)"/><circle cx="25.5" cy="24.5" r="1.7" fill="#2A44C6"/></svg>동네보살</div>
-<p>무엇이든 물어보면 답이 나오는 동네보살. 결제도 가입도 없습니다. 생일은 서버로 보내지 않고 직접 저장을 누르기 전에는 기기에도 남기지 않으며(홈에서 다음 화면으로 넘길 때만 이 탭에 잠깐 두었다가 곧 지웁니다), 운세는 태양황경으로 직접 계산한 만세력으로 풀이합니다. 모든 풀이와 계산은 참고용이며 법적·재무적 판단의 근거가 될 수 없습니다.</p></div>
+<p>무엇이든 물어보면 답이 나오는 동네보살. 결제도 가입도 없습니다. 생일은 서버로 보내지 않고 직접 저장을 누르기 전에는 기기에도 남기지 않으며(다음 화면으로 넘길 때만 이 탭에 잠깐 두었다가 곧 지웁니다), 운세는 태양황경으로 직접 계산한 만세력으로 풀이합니다. 모든 풀이와 계산은 참고용이며 법적·재무적 판단의 근거가 될 수 없습니다.</p></div>
 <div><div class="h4">만세력</div><a href="manse.html">무료 만세력</a><a href="manse-howto.html">만세력 보는법</a><a href="lunar.html">음력 양력 변환</a><a href="calendar-2027.html">2027년 달력</a><a href="sonless.html">손 없는 날</a><a href="iljin.html">오늘 일진</a></div>
 <div><div class="h4">사이트</div><a href="learn.html">명리학 배우기</a><a href="dict.html">사주 사전</a><a href="diary.html">운세 일기</a><a href="about.html">동네보살 소개</a>${COLUMN_PAGES.length ? '<a href="column.html">보살 칼럼</a>' : ""}<a href="privacy.html">개인정보처리방침</a><a href="terms.html">이용약관</a></div>
 <div><div class="h4">운세</div><a href="todayfortune.html">오늘의 운세</a><a href="tomorrow.html">내일의 운세</a><a href="weekly.html">주간 운세</a><a href="monthly.html">이달의 운세</a><a href="horoscope.html">별자리 운세</a><a href="zodiacfortune.html">띠별 운세</a><a href="love.html">오늘의 연애운</a><a href="lucky.html">행운의 숫자</a><a href="saju.html">사주팔자 만세력</a><a href="sinsal.html">신살 모음</a><a href="gunghap.html">궁합 보기</a><a href="mbti.html">MBTI 궁합</a><a href="stargunghap.html">별자리 궁합</a><a href="tarot.html">타로 카드</a><a href="tojeong.html">토정비결</a><a href="dream.html">꿈해몽</a><a href="birthstone.html">탄생석</a><a href="ahopsu.html">아홉수</a><a href="bujeok.html">부적</a><a href="bed-direction.html">잘 때 머리 방향</a><a href="juyeok.html">주역 64괘</a></div>
@@ -1727,6 +1727,7 @@ function zodiacPage(z, i){
       [["지지",z.ji],["오행",z.ele],["절기 달",z.month],["시간",z.time],["삼합 궁합",z.match.best.join(" · ")],["육합 궁합",z.match.hap]]
         .map(r=>`<div class="row"><span>${esc(r[0])}</span><b>${esc(r[1])}</b></div>`).join("")+
       `<div class="res"><span>충(沖)</span><b>${esc(z.match.hard.join(" · "))}</b></div></div>`+
+      sajuBox(`${z.ko}띠, 내 생일로 사주 보기`, `${zoYears(i).find(y => y >= 1970)}0315`, `같은 ${z.ko}띠도 태어난 달과 날에 따라 풀이가 달라요. 생일을 넣으면 내 사주 풀이가 바로 나와요.`)+
       luckGoodsSec(`${z.ko}띠`, z.ele)+zoAgeTable(z, i)+zoCelebSec(z, i)+
       `<div class="intro">${bodyCut("zoc-"+z.en, z.ko+"띠 상징")}${para(z.intro)}</div>`+
       `<section class="guide"><h2>${z.ko}띠의 연애</h2><div class="intro" style="margin-top:0">${para(z.love)}</div></section>`+
@@ -1778,6 +1779,19 @@ const nybCelebSec = y => {
     `<div class="sibs">${L.map(([ko, md, c]) => `<span>${ko} <small style="color:var(--muted)">${c} · ${md}</small></span>`).join("")}</div>` +
     `<p style="color:var(--muted);font-size:13px;margin:10px 0 0"><a href="celeb.html">생일 출처·계산 기준</a></p></div></section>`;
 };
+// 신년운세·띠 쪽의 짧은 생일칸(2026-12-08) — 홈과 같은 길(sessionStorage dnbs_hb → saju.html#go)로 사주 결과를 바로 연다.
+// 결과·계산은 saju.html 것 그대로. 음력 체크는 lunar_in.js 가 붙인다. 저장이 막힌 브라우저면 #go 없이 빈 입력 화면으로 보낸다
+const sajuBox = (h, ex, say) => `<div class="sjw" id="sib"><h2>${h}</h2><p style="margin:0 0 10px;font-size:14.5px;line-height:1.6">${say}</p>` +
+  `<div class="lnin" role="radiogroup" aria-label="성별" style="margin:0 0 10px"><label><input type="radio" name="sig" value="f"> 여자</label><label><input type="radio" name="sig" value="m"> 남자</label></div>` +
+  `<label for="sid">생년월일 (양력)</label><div class="sjw-row"><input id="sid" type="text" inputmode="numeric" maxlength="8" placeholder="예) ${ex}" autocomplete="off"><button type="button" id="sigo">내 사주 보기</button></div>` +
+  `<p class="sjw-err" id="sie" role="alert" hidden></p><p class="sjw-note">가입 없이 무료이고, 생일은 서버로 보내지 않아요. 태어난 시각은 결과 위 입력칸에서 더할 수 있어요.</p></div>` +
+  `<script>(function(){var i=document.getElementById("sid"),e=document.getElementById("sie");function no(t){e.textContent=t;e.hidden=false}` +
+  `function go(){var v=i.value.replace(/[^0-9]/g,""),y=+v.slice(0,4),m=+v.slice(4,6),d=+v.slice(6),t=new Date(y,m-1,d),g=document.querySelector('input[name="sig"]:checked');` +
+  `if(v.length!==8){no("생년월일 8자리를 숫자로 넣어 주세요. 예) ${ex}");i.focus();return}if(y<1900||t.getMonth()!==m-1||t.getDate()!==d||t>new Date()){no("없는 날짜예요. 다시 확인해 주세요.");i.focus();return}` +
+  `if(!g){no("여자·남자를 골라 주세요. 10년 흐름의 방향이 달라져요.");return}e.hidden=true;var u="saju.html";try{sessionStorage.setItem("dnbs_hb",JSON.stringify({v:v.slice(0,4)+"-"+v.slice(4,6)+"-"+v.slice(6),g:g.value,t:Date.now()}));u+="#go"}catch(x){}` +
+  `try{navigator.sendBeacon("/api/hit",JSON.stringify({e:"sj_in"}))}catch(x){}if(window.gtag)gtag("event","sj_in",{page_path:location.pathname});location.href=u}` +
+  `document.getElementById("sigo").onclick=go;i.addEventListener("keydown",function(k){if(k.key==="Enter")go()})})();</script>`;
+
 function nybPage(y) {
   const f = NYB.facts(y), t = NYB.TEXT[String(y)];
   if (!t || !t.sum || !t.all || !Array.isArray(t.tips)) throw new Error("년생별 2027 원고 없음: " + y + " — node tools/newyear2027/merge_ny.js");
@@ -1808,6 +1822,7 @@ function nybPage(y) {
        ["한 해의 주제", f.stem[1]], ["정미년과 띠", relRow], ["2027년 삼재", sjRow]]
         .map(r => `<div class="row"><span>${esc(r[0])}</span><b>${esc(r[1])}</b></div>`).join("") +
       `<div class="res ttisum"><span>한 줄로</span><b>${esc(t.sum)}</b></div></div>` +
+      sajuBox(`${yy}년생, 내 생일로 사주 보기`, `${y}0315`, `같은 ${y}년생도 태어난 달과 날에 따라 풀이가 달라요. 생일을 넣으면 내 사주 풀이가 바로 나와요.`) +
       luckGoodsSec(`${yy}년생`, ZODIAC_PAGES.find(z => z.en === f.en).ele, `<p style="font-size:13px;color:var(--muted);margin:0 0 8px">${esc(A)} 기준입니다. 1월~2월 초 생일이면 띠가 앞 해일 수 있으니 아래 '띠가 바뀌는 날'을 보세요.</p>`) +
       `<div class="intro">${bodyCut("zoc-" + f.en, A + " 상징")}${para(t.all)}</div>` +
       sec(`${y}년생의 일과 돈`, para(t.work)) + sec(`사람과 가족`, para(t.people)) + sec(`건강과 생활`, para(t.life)) +
@@ -1841,6 +1856,7 @@ function tti2027Page(p) {
       [["2027년", "정미(丁未)년 · 붉은 양의 해"], ["정미년과 " + A, NYB.facts(ys[0]).relPlain], ["삼재", p.sj || "날삼재 · 2025~2027 삼재의 마지막 해"], ["12신살", p.ss || "화개살의 해(해묘미 묶음)"]]
         .map(r => `<div class="row"><span>${esc(r[0])}</span><b>${esc(r[1])}</b></div>`).join("") +
       `<div class="res ttisum"><span>한 줄로</span><b>${esc(p.sum)}</b></div></div>` +
+      sajuBox(`${A}, 내 생일로 사주 보기`, `${ys.find(y => y >= 1970)}0315`, `같은 ${A}도 태어난 달과 날에 따라 풀이가 달라요. 생일을 넣으면 내 사주 풀이가 바로 나와요.`) +
       `<div class="intro">${para(p.lead)}</div>` +
       sec(`정미년과 ${A}`, para(p.rel)) + sec("12신살로 보면", para(p.sinsal)) +
       `<section class="guide"><h2>년생별로 보면</h2><div class="sjt-wrap"><table class="sjt"><thead><tr><th scope="col">년생</th><th scope="col">태어난 해</th><th scope="col">2027년 나이</th><th scope="col">한 해의 주제</th></tr></thead><tbody>${rows}</tbody></table></div>` +
@@ -1872,6 +1888,7 @@ function tti2027Hub() {
     body: `<div class="intro">${para(X.lead)}</div>` +
       `<section class="guide"><h2>12띠 한눈에 보기</h2><div class="sjt-wrap"><table class="sjt"><thead><tr><th scope="col">띠</th><th scope="col">정미년과의 관계</th><th scope="col">삼재</th><th scope="col">12신살</th></tr></thead><tbody>${rows}</tbody></table></div>` +
       `<p style="color:var(--muted);font-size:13px;margin:8px 0 0">${esc(X.tableNote)}</p></section>` +
+      sajuBox("내 생일로 사주 보기", "19900315", "띠가 같아도 태어난 달과 날에 따라 풀이가 달라요. 생일을 넣으면 내 사주 풀이가 바로 나와요.") +
       `<section class="guide"><h2>띠별 한 줄 요약</h2><ul>${cards}</ul></section>` +
       `<section class="guide"><h2>읽는 법</h2><div class="intro" style="margin-top:0">${para(X.how)}</div></section>` +
       `<section class="guide"><h2>더 자세히 보기</h2><p>태어난 해까지 넣어 보려면 <a href="newyear.html#by-year">년생별 2027 운세</a>, 생년월일로 보려면 <a href="newyear.html">2027 신년운세</a>, 오늘 하루는 <a href="zodiacfortune.html">오늘의 띠별 운세</a>, 해마다 붙는 색은 <a href="tti-color.html">띠 색깔</a>에서 볼 수 있습니다.</p></section>`,
@@ -2106,6 +2123,7 @@ function ttiPage() {
       `<div class="res ttisum"><span>띠가 바뀌는 날</span><b>입춘 — 2027년은 2월 4일 오전 10시 46분(설날은 2월 7일)</b></div></div>` +
       `<div class="sjw" id="ttw"><h2>내 띠 계산하기</h2><label for="tty">태어난 해 (양력)</label><div class="sjw-row"><input id="tty" type="text" inputmode="numeric" maxlength="4" placeholder="예) 1990" autocomplete="off"><button type="button" id="ttgo">띠 보기</button></div>` +
       `<p class="sjw-note">1월~2월 초(입춘 전)에 태어났다면 앞 해를 넣으세요.</p><div id="ttout" aria-live="polite"></div></div>` + TTI_JS +
+      sajuBox("내 생일로 사주 보기", "19900315", "띠가 같아도 태어난 달과 날에 따라 풀이가 달라요. 생일을 넣으면 내 사주 풀이가 바로 나와요.") +
       `<div class="intro">${para(X.intro)}</div>` +
       `<section class="guide"><h2>띠 순서 — 자축인묘 진사오미 신유술해</h2><div class="sibs">${order}</div><div class="intro" style="margin-top:10px">${para(X.order)}</div></section>` +
       `<section class="guide"><h2>띠별 나이표 (${TTI_NOW}년 기준)</h2><div class="sjt-wrap"><table class="sjt"><thead><tr><th scope="col">띠</th><th scope="col">태어난 해 (${TTI_NOW}년 만 나이, 생일 지난 뒤)</th></tr></thead><tbody>${rows}</tbody></table></div>` +
@@ -4463,7 +4481,7 @@ const chunks = markers.map((mk, i) => {
   return { id: mk.id, src };
 });
 const coreJs = `${engineSource}\n${helpers}\nvar TOOLS=[];\n`+
-  `window.mountTool=function(id,elId){var t=TOOLS.filter(function(x){return x.id===id;})[0];if(!t)return;var el=document.getElementById(elId);t.render(el);if(location.hash==="#go"&&(id==="todayfortune"||id==="saju")){try{var hh=JSON.parse(sessionStorage.getItem("dnbs_hb")||"null"),bi=el.querySelector("#d");sessionStorage.removeItem("dnbs_hb");if(hh&&hh.v&&Date.now()-hh.t<6e5&&bi){bi.value=id==="todayfortune"?hh.v.replace(/-/g,"."):hh.v;bi.dispatchEvent(new Event("change",{bubbles:true}));}}catch(e){}}if(location.hash==="#go"){var g=el.querySelector("#go"),ni=el.querySelector("#d");if(g&&!(ni&&ni.inputMode==="numeric"&&!ni.value))setTimeout(function(){g.click();},250);}`+
+  `window.mountTool=function(id,elId){var t=TOOLS.filter(function(x){return x.id===id;})[0];if(!t)return;var el=document.getElementById(elId);t.render(el);if(location.hash==="#go"&&(id==="todayfortune"||id==="saju")){try{var hh=JSON.parse(sessionStorage.getItem("dnbs_hb")||"null"),bi=el.querySelector("#d");sessionStorage.removeItem("dnbs_hb");if(hh&&hh.v&&Date.now()-hh.t<6e5&&bi){bi.value=id==="todayfortune"?hh.v.replace(/-/g,"."):hh.v;bi.dispatchEvent(new Event("change",{bubbles:true}));var gi=el.querySelector("#g");if(hh.g&&gi){gi.value=hh.g;gi.dispatchEvent(new Event("change",{bubbles:true}));setTimeout(function(){history.replaceState(null,"",location.pathname+location.search);},600);}}}catch(e){}}if(location.hash==="#go"){var g=el.querySelector("#go"),ni=el.querySelector("#d");if(g&&!(ni&&ni.inputMode==="numeric"&&!ni.value))setTimeout(function(){g.click();},250);}`+
   // 도구들은 <label>이름</label><input id=…> 로 쓰고 for 를 안 붙였다. 바로 뒤 입력칸과 이어 준다(스크린리더·라벨 클릭)
   // 생년월일은 이름표와 입력칸 사이에 연대 칩이 끼어 있어, 다음 이름표 전까지 형제를 따라가며 첫 입력칸을 찾는다
   // 결과 소제목(h3)은 페이지 h1 바로 아래에 나오므로 스크린리더에는 2단계로 읽히게 한다(결과는 클릭 뒤에 그려지니 변화를 지켜본다)
@@ -4781,7 +4799,7 @@ body:has(.hero2.nite){overflow-x:clip;}
 .sjw label{display:block;font-size:13px;font-weight:700;color:var(--muted);margin-bottom:6px;}
 .sjw-row{display:flex;gap:8px;}.sjw-row input{flex:1;min-width:0;font:inherit;font-size:16px;padding:12px;border-radius:12px;border:1.5px solid var(--line-2);background:var(--surface);color:var(--ink);}
 .sjw-row button{border:0;border-radius:12px;padding:12px 16px;font:inherit;font-weight:800;background:#E6B25A;color:#1b1406;cursor:pointer;white-space:nowrap;}
-.sjw-note{font-size:12.5px;color:var(--muted);margin:8px 2px 0;}.lnin{margin:8px 2px 0;font-size:13.5px;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;}.lnin label{display:inline-flex;align-items:center;gap:5px;margin:0;font-size:13.5px;font-weight:700;color:var(--ink);cursor:pointer;}.lnin-n{flex-basis:100%;margin:0;font-size:12.5px;color:var(--muted);}.lnin-n:empty{display:none;}.sjw-err{font-size:13px;font-weight:700;color:var(--deduct);margin:10px 0 0;}
+.sjw-note{font-size:12.5px;color:var(--muted);margin:8px 2px 0;}.lnin{margin:8px 2px 0;font-size:13.5px;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;}.lnin label{display:inline-flex;align-items:center;gap:5px;margin:0;font-size:13.5px;font-weight:700;color:var(--ink);cursor:pointer;}.lnin label[hidden]{display:none;}.lnin-n{flex-basis:100%;margin:0;font-size:12.5px;color:var(--muted);}.lnin-n:empty{display:none;}.sjw-err{font-size:13px;font-weight:700;color:var(--deduct);margin:10px 0 0;}
 .sjw-res{margin-top:12px;font-size:14.5px;line-height:1.7;}.sjw-res p{margin:6px 0;}
 .sjw-y{list-style:none;padding:0;margin:8px 0;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;}
 .sjw-y li{border:1px solid var(--line-2);border-radius:10px;padding:8px 4px;text-align:center;font-size:13px;}.sjw-y li b{display:block;font-size:14px;}.sjw-y span.on{color:var(--accent);font-weight:800;}
