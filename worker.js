@@ -1,6 +1,7 @@
 /* 동네보살 자체 방문 통계.
    POST /api/hit  페이지가 보내는 조회·이벤트 기록 (build_site.js 의 비콘, hub.html 의 track())
    POST /api/invite  궁합 초대 링크 만들기(사주 글자만), GET /api/invite?i=  받기 — 7일 보관
+   POST /api/review  2027 PDF 구매 후기 받기(확인 전 'new'), GET /api/review  공개된 후기 목록
    GET  /admin    대시보드. ADMIN_PASS 비밀값이 없으면 404, 있으면 Basic 인증
    GET  /gunghap.html  ?i= 초대 링크만 미리보기 제목·설명을 '누가 궁합 보자고 보냈다'로 바꾼다(없으면 정적 자산 그대로)
    GET  /namematch.html  ?a=&b= 가 붙은 공유·초대 링크만 미리보기 제목·설명을 결과로 바꿔 돌려준다(없으면 정적 자산 그대로)
@@ -20,6 +21,7 @@ export default {
     if (u.protocol === "http:") { u.protocol = "https:"; return Response.redirect(u.toString(), 301); }   // http 주소가 그대로 열려 중복 주소가 되던 것(2026-10-21)
     if (pathname === "/api/hit") return req.method === "POST" ? hit(req, env) : new Response(null, { status: 405 });
     if (pathname === "/api/invite") return req.method === "POST" ? inviteMake(req, env) : req.method === "GET" ? inviteGet(req, env) : new Response(null, { status: 405 });
+    if (pathname === "/api/review") return req.method === "POST" ? reviewMake(req, env) : req.method === "GET" ? reviewList(env) : new Response(null, { status: 405 });
     if (pathname === "/admin") return admin(req, env);
     if (pathname === "/namematch.html") return namematch(req, env);
     if (pathname === "/gunghap.html") return gunghapInvite(req, env);
@@ -47,6 +49,7 @@ export default {
     await env.DB.prepare("DELETE FROM visitors WHERE day < ?").bind(kstDay(90)).run();
     await env.DB.prepare("DELETE FROM invites WHERE day < ?").bind(kstDay(7)).run();
     try { await env.DB.prepare("DELETE FROM errors WHERE day < ?").bind(kstDay(30)).run(); } catch {}
+    try { await env.DB.prepare("UPDATE reviews SET email = '', extra = '' WHERE day < ? AND email != ''").bind(kstDay(60)).run(); } catch {}
     try { await indexNowDaily(env); } catch {}
   },
 };
@@ -267,6 +270,36 @@ async function inviteGet(req, env) {
   if (!/^[a-z0-9]{10}$/.test(id)) return new Response(null, { status: 404 });
   const row = await env.DB.prepare("SELECT data FROM invites WHERE id = ? AND day >= ?").bind(id, kstDay(7)).first();
   return row ? new Response(row.data, { headers: JSONH }) : new Response(null, { status: 404, headers: JSONH });
+}
+
+// ---- 2027 PDF 구매 후기(2026-12-15). 받은 후기는 status 'new' — 주문 이메일과 대조한 뒤 tools/review.js 로 공개한다
+// 별점·내용과 상관없이 쓴 분께 1권 추가(사용자 결정). 공개 목록에는 가린 이름·별점·글·날짜만 내보낸다
+const clean = (v, n) => typeof v === "string" ? v.replace(/[\u0000-\u0008\u000b-\u001f<>]/g, "").trim().slice(0, n) : "";
+async function reviewMake(req, env) {
+  const bad = msg => new Response(JSON.stringify({ error: msg }), { status: 400, headers: JSONH });
+  let b;
+  try { b = JSON.parse((await req.text()).slice(0, 3000)); } catch { return bad("다시 시도해 주세요."); }
+  if (b.hp) return new Response(JSON.stringify({ ok: 1 }), { headers: JSONH });   // 봇이 채우는 숨은 칸
+  const stars = +b.stars, body = clean(b.body, 400), raw = clean(b.name, 10), email = clean(b.email, 80).toLowerCase();
+  if (!(Number.isInteger(stars) && stars >= 1 && stars <= 5)) return bad("별점을 골라 주세요.");
+  if (body.length < 5) return bad("후기를 다섯 글자 이상 적어 주세요.");
+  if (!raw) return bad("이름을 적어 주세요. 공개할 때는 첫 글자만 보여요.");
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return bad("주문할 때 쓴 이메일을 적어 주세요.");
+  const date = clean(b.date, 10), g = b.g === "m" || b.g === "f" ? b.g : "", time = /^\d{2}:\d{2}$/.test(b.time || "") ? b.time : "";
+  if (date && !(/^\d{4}-\d{2}-\d{2}$/.test(date) && g)) return bad("추가로 받으실 분의 생년월일과 성별을 확인해 주세요.");
+  const name = [...raw][0] + "○○";
+  const day = kstDay(), ip = req.headers.get("cf-connecting-ip") || "";
+  const h = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`rv|${day}|${ip}|${env.STATS_SALT || ""}`)))].slice(0, 8).map(x => x.toString(16).padStart(2, "0")).join("");
+  const n = (await env.DB.prepare("SELECT COUNT(*) c FROM reviews WHERE day = ? AND h = ?").bind(day, h).first()).c;
+  if (n >= 3) return bad("오늘은 더 남길 수 없어요. 내일 다시 시도해 주세요.");
+  const id = [...crypto.getRandomValues(new Uint8Array(8))].map(x => "abcdefghijkmnpqrstuvwxyz23456789"[x % 32]).join("");
+  const extra = date ? JSON.stringify({ n: clean(b.oname, 10), date, g, time }) : "";
+  await env.DB.prepare("INSERT INTO reviews (id, day, stars, body, name, email, extra, status, h) VALUES (?,?,?,?,?,?,?,'new',?)").bind(id, day, stars, body, name, email, extra, h).run();
+  return new Response(JSON.stringify({ ok: 1 }), { headers: JSONH });
+}
+async function reviewList(env) {
+  const r = (await env.DB.prepare("SELECT name, stars, body, day FROM reviews WHERE status = 'ok' ORDER BY day DESC, rowid DESC LIMIT 100").all()).results;
+  return new Response(JSON.stringify(r), { headers: { "content-type": "application/json; charset=utf-8", "cache-control": "public, max-age=300" } });
 }
 
 // ---- 대시보드
