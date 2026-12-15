@@ -6,7 +6,10 @@
 // 추가 1권: extra 의 date·g·time 으로 node tools/pdf2027/make.js --name <n> --date <date> [--time] --g <g>
 const { execFileSync } = require("child_process");
 const [cmd = "new", id] = process.argv.slice(2);
-const sql = q => JSON.parse(execFileSync("npx", ["wrangler@4", "d1", "execute", "dongnebosal-stats", "--remote", "--json", "--command", q], { encoding: "utf8", shell: true }))[0].results;
+// 윈도에서 wrangler 가 결과 JSON 을 찍은 뒤 종료할 때 libuv 단언으로 죽는 일이 있어, 실패해도 stdout 을 읽는다
+const run = q => { const args = ["wrangler@4", "d1", "execute", "dongnebosal-stats", "--remote", "--json", "--command", JSON.stringify(q)];
+  try { return execFileSync("npx", args, { encoding: "utf8", shell: true, stdio: ["ignore", "pipe", "ignore"] }); } catch (e) { return e.stdout || ""; } };
+const sql = q => { const out = run(q), i = out.indexOf("["); if (i < 0) throw new Error("wrangler 결과를 못 읽었습니다"); return JSON.parse(out.slice(i))[0].results; };
 if (cmd === "ok" || cmd === "hide") {
   if (!/^[a-z2-9]{8}$/.test(id || "")) throw new Error("id 가 이상합니다: " + id);
   sql(`UPDATE reviews SET status = '${cmd}' WHERE id = '${id}'`);
