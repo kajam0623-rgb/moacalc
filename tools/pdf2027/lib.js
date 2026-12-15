@@ -64,20 +64,9 @@ function compute(inp) {
   }
   const TERMS = ["입춘", "경칩", "청명", "입하", "망종", "소서", "입추", "백로", "한로", "입동", "대설", "소한"];
   months.forEach((m, i) => { m.termName = TERMS[i]; delete m._end; });
-  // 좋은 날(사이트 오늘의 운세 점수 tfScore, 일지 충·공망 날 제외)
-  const W = "일월화수목금토";
-  months.forEach((m, i) => {
-    const a = kstDate(m._jd), z = kstDate(i < 11 ? months[i + 1]._jd : E.sjTermJd(2028, 315)), days = [];
-    for (let t = Date.UTC(a.getUTCFullYear(), a.getUTCMonth(), a.getUTCDate()) + 86400000; t < Date.UTC(z.getUTCFullYear(), z.getUTCMonth(), z.getUTCDate()); t += 86400000) {
-      const dd = new Date(t), today = E.sjPillars(dd.getUTCFullYear(), dd.getUTCMonth() + 1, dd.getUTCDate(), null, 0, false);
-      if (Math.abs(db - today.d.b) === 6 || gong.includes(today.d.b)) continue;
-      const r = E.tfScore(ds, db, st.yong, today), t10 = tg(today.d.s);
-      days.push({ t, md: (dd.getUTCMonth() + 1) + "/" + dd.getUTCDate(), w: W[dd.getUTCDay()], ko: S[today.d.s] + B[today.d.b], tg: t10, sc: r.score,
-        use: r.art === "육합" ? "관계·약속" : GM[t10] === "인성" ? "문서·공부·부탁" : r.art === "삼합" ? "사람·발표·만남" : GM[t10] === "재성" ? "돈·정산" : GM[t10] === "관성" ? "일·평가" : GM[t10] === "식상" ? "발표·표현" : "함께하는 일" });
-    }
-    m.goodDays = days.sort((a2, b2) => b2.sc - a2.sc || a2.t - b2.t).slice(0, 3).sort((a2, b2) => a2.t - b2.t).map(({ t, ...r }) => r);
-    delete m._jd;
-  });
+  // 좋은 날 — 엔진 sjGoodDays(사이트 결과 화면과 같은 함수)
+  const GD = E.sjGoodDays(ds, db, st.yong, gong, 2027);
+  months.forEach((m, i) => { m.goodDays = GD[i]; delete m._jd; });
   const byScore = months.slice().sort((a, b) => b.score - a.score || MON.indexOf(a.mon) - MON.indexOf(b.mon));
   const pick = {
     best: byScore.filter(m => m.score >= 2 && !m.ilCh).slice(0, 3).map(m => m.mon),

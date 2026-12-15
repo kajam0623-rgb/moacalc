@@ -257,6 +257,19 @@
     var todayEl=SJ_ES[today.d.s],yongHit=todayEl===yong,yongClash=(todayEl+2)%5===yong;
     if(yongHit)score+=5;else if(yongClash)score-=3;
     return {score:Math.max(35,Math.min(98,score)),art:art,todayEl:todayEl,yongHit:yongHit,yongClash:yongClash};}
+  /* 2027 길일 — 절기 달마다 점수 높은 3일(일지 충·공망 날 제외). PDF(tools/pdf2027/lib.js)와 사이트 결과 화면이 같이 쓴다 */
+  function sjGoodDays(ds,db,yong,gong,year){
+    var W="일월화수목금토",GM5=["비겁","식상","재성","관성","인성"],out=[],kd=function(jd){return new Date(Math.round((jd-2440587.5)*86400000)+9*3600000);};
+    for(var i=0;i<12;i++){
+      var a=kd(sjTermJd(i>=11?year+1:year,(315+30*i)%360)),z=kd(sjTermJd(i>=10?year+1:year,(345+30*i)%360)),days=[];
+      for(var t=Date.UTC(a.getUTCFullYear(),a.getUTCMonth(),a.getUTCDate())+86400000;t<Date.UTC(z.getUTCFullYear(),z.getUTCMonth(),z.getUTCDate());t+=86400000){
+        var dd=new Date(t),td=sjPillars(dd.getUTCFullYear(),dd.getUTCMonth()+1,dd.getUTCDate(),null,0,false);
+        if(Math.abs(db-td.d.b)===6||gong.indexOf(td.d.b)>=0)continue;
+        var r=tfScore(ds,db,yong,td),t10=sjTenGod(ds,td.d.s),g=GM5[Math.floor(["비견","겁재","식신","상관","편재","정재","편관","정관","편인","정인"].indexOf(t10)/2)];
+        days.push({t:t,md:(dd.getUTCMonth()+1)+"/"+dd.getUTCDate(),w:W[dd.getUTCDay()],ko:SJ_S[td.d.s]+SJ_B[td.d.b],tg:t10,sc:r.score,
+          use:r.art==="육합"?"관계·약속":g==="인성"?"문서·공부·부탁":r.art==="삼합"?"사람·발표·만남":g==="재성"?"돈·정산":g==="관성"?"일·평가":g==="식상"?"발표·표현":"함께하는 일"});}
+      out.push(days.sort(function(x,y){return y.sc-x.sc||x.t-y.t;}).slice(0,3).sort(function(x,y){return x.t-y.t;}).map(function(x){return {md:x.md,w:x.w,ko:x.ko,tg:x.tg,sc:x.sc,use:x.use};}));}
+    return out;}
   function tfToday(y,m,d,now){
     now=now||new Date();
     var me=sjPillars(y,m,d,null,0,false),today=sjPillars(now.getFullYear(),now.getMonth()+1,now.getDate(),null,0,false);
@@ -402,6 +415,7 @@
     TF_BASE:TF_BASE,
     tfGrade:tfGrade,
     tfScore:tfScore,
+    sjGoodDays:sjGoodDays,
     tfToday:tfToday,
     TF_PCT:TF_PCT,
     tfPct:tfPct,
