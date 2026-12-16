@@ -16,7 +16,11 @@ function compute(inp) {
   const [y, mo, d] = inp.date.split("-").map(Number), male = inp.g !== "f";
   const hasT = !!inp.time, [h, mi] = hasT ? inp.time.split(":").map(Number) : [12, 0];
   const rg = E.sjRegion(inp.region || "서울"), sh = E.krClockShift(y, mo, d, hasT ? h : null, mi), corr = rg.min - sh.min;
-  const p = E.sjPillars(y, mo, d, hasT ? h : null, mi, corr), st = E.sjStrength(p), ds = p.d.s, db = p.d.b;
+  // 사이트 사주 결과(hub birthIn)와 같은 규칙: 서머타임·표준시 차이는 시계를 먼저 되돌려 절기를 보고, 시각 모름이면 해·달 기둥은 낮 12시 기준
+  const T = new Date(Date.UTC(y, mo - 1, d, h, mi - (hasT ? sh.min : 0))), Ty = T.getUTCFullYear(), Tmo = T.getUTCMonth() + 1, Td = T.getUTCDate();
+  const p = hasT ? E.sjPillars(Ty, Tmo, Td, T.getUTCHours(), T.getUTCMinutes(), rg.min) : E.sjPillars(y, mo, d, null, 0, rg.min);
+  if (!hasT) { const q = E.sjPillars(y, mo, d, 12, 0, false); p.y = q.y; p.m = q.m; p.tti = q.tti; }
+  const st = E.sjStrength(p), ds = p.d.s, db = p.d.b;
   const tg = s => E.sjTenGod(ds, s), tgb = b => E.sjTenGod(ds, E.SJ_BMAIN[b]);
   const gz = x => ({ han: SH[x.s] + BH[x.b], ko: S[x.s] + B[x.b], s: x.s, b: x.b });
   const cols = [["시", p.h], ["일", p.d], ["월", p.m], ["연", p.y]].filter(c => c[1]);
@@ -30,7 +34,7 @@ function compute(inp) {
   const relList = b => roots.map(([k, rb]) => { const r = rel(rb, b); return r ? { col: k, with: B[rb], animal: ANIMAL[rb], r } : null; }).filter(Boolean);
   const stemHapDay = s => (s + 5) % 10 === ds;
   // 대운
-  const jd0 = E.sjJdKST(y, mo, d, hasT ? h : 12, mi), da = E.sjDaeunStart(p, male, jd0), du = [];
+  const jd0 = E.sjJdKST(Ty, Tmo, Td, hasT ? T.getUTCHours() : 12, hasT ? T.getUTCMinutes() : 0), da = E.sjDaeunStart(p, male, jd0), du = [];
   for (let i = 1; i <= 8; i++) { const k = ((da.m60 + (da.fwd ? i : -i)) % 60 + 60) % 60; du.push({ s: k % 10, b: k % 12, tg: tg(k % 10), from: E.sjDaeunDate(da.start, (i - 1) * 120, 0, 0) }); }
   const sc = E.sjDuScores(du, ds, db, st.yong, st.yong2, male);
   const daeun = du.map((x, i) => ({ ...gz(x), tg: x.tg, tgB: tgb(x.b), from: ymd(new Date(x.from)), fromY: new Date(x.from).getUTCFullYear(), age: new Date(x.from).getUTCFullYear() - y,
