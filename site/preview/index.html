@@ -195,6 +195,14 @@ footer a{text-decoration:none;border-bottom:1px solid var(--line)}
   .lead{font-size:15.5px}
   .sheet{padding:28px 26px 22px}
 }
+.pdf-line{margin-top:12px;font-size:14px;color:var(--ink-soft)}
+.pdf-go{display:inline-block;margin-top:10px;padding:11px 18px;border-radius:12px;background:var(--seal,#9C2B22);color:#fff;font-weight:800;text-decoration:none}
+.stick{display:none}
+@media (max-width:720px){
+  .stick{display:block;position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:20;padding:14px;border-radius:14px;background:var(--seal,#9C2B22);color:#fff;font-weight:800;text-align:center;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+  body{padding-bottom:76px}
+  .toast{bottom:90px}
+}
 .side-note{display:none}
 @media (min-width:1180px){
   .side-note{
@@ -219,6 +227,8 @@ footer a{text-decoration:none;border-bottom:1px solid var(--line)}
     <p class="eyebrow">2027 정미년, 한 쪽 맛보기</p>
     <h1>2027년, 내 사주에서<br><em>먼저 조심할 한 달</em>과<br>돈 들어오는 달은?</h1>
     <p class="lead">같은 2027년이라도 사람마다 밀 달과 비킬 달이 다릅니다. 생년월일만 넣으면 <b>그 달을 한 쪽으로</b> 보여 드립니다.</p>
+    <p class="pdf-line">내 사주로 만드는 2027년 17쪽 맞춤 PDF · <b>선착순 30명 1,000원</b>(정가 5,000원) · 결제 후 24시간 안에 이메일로 보내 드려요.</p>
+    <a class="pdf-go" href="/order/">내 2027 PDF 신청하기</a>
     <p class="quote-line">2027년은 2월 4일 오전 10시 46분, 입춘에 열립니다. 설날은 그 사흘 뒤인 2월 7일이고요.</p>
   </section>
 
@@ -284,7 +294,7 @@ footer a{text-decoration:none;border-bottom:1px solid var(--line)}
       </div>
       <a class="buy" href="/order/" target="_blank" rel="noopener noreferrer">
         <b>2027 신년운세 정미년 사주 17쪽 맞춤 PDF (절기 12개월)</b>
-        <span>1인 선착순 30명 1,000원 (정가 5,000원) · 생년월일 적고 리틀리에서 결제 → 24시간 안에 PDF</span>
+        <span>내 사주로 2027 PDF 만들기 · 1인 선착순 30명 1,000원 (정가 5,000원) · 결제 후 24시간 안에 이메일로</span>
       </a>
       <p class="small-note">이건 <b>17쪽 정밀 풀이 중 1쪽</b>입니다. 태어난 시각까지 넣은 열두 달 풀이와 좋은 날 36일은 아래 17쪽에 들어 있습니다.</p>
     </div>
@@ -312,26 +322,27 @@ footer a{text-decoration:none;border-bottom:1px solid var(--line)}
     <div class="prices">
       <div class="prow"><div class="nm">1인<small>17쪽 한 부</small></div><div class="won"><s style="opacity:.5;font-size:.7em">5,000원</s> 1,000원<small style="display:block;font-size:12px;font-weight:600;text-align:right">선착순 30명</small></div></div>
       <div class="prow"><div class="nm">2인·커플<small>커플·부부, 각 17쪽에 인연·궁합 한 쪽</small></div><div class="won">8,900원</div></div>
-      <div class="prow"><div class="nm">가족 4인<small>네 사람 각 17쪽에 가족 요약 두 쪽</small></div><div class="won">14,900원</div></div>
+      <div class="prow"><div class="nm">가족 4인까지<small>네 사람 각 17쪽에 가족 요약 두 쪽</small></div><div class="won">14,900원</div></div>
     </div>
     <div class="cta">
       <div class="k">받는 방법</div>
       <h3>생년월일 적고 결제하면,<br><b>24시간 안에</b> PDF로 받습니다.</h3>
       <div class="btns">
-        <a class="primary" href="/order/" target="_blank" rel="noopener noreferrer">신청하기 · 선착순 1,000원</a>
+        <a class="primary" href="/order/" target="_blank" rel="noopener noreferrer">신청하러 가기 — 1인 선착순 1,000원 · 2인 8,900원 · 가족 14,900원</a>
         <a class="ghost" href="/newyear.html">무료 2027 신년운세 먼저 보기</a>
       </div>
-      <p class="fine">주문서에 표지에 넣을 이름, 생년월일(양력·음력), 태어난 시각, 성별, 사는 지역(도시), 받으실 이메일을 적어 주세요.<br>태어난 시각을 모르셔도 됩니다. 시주를 뺀 세 기둥으로 만들고 책에 그렇게 적습니다. 생년월일은 책을 만드는 데만 쓰고, 파일을 만든 뒤 바로 지웁니다.</p>
+      <p class="fine">주문서에 표지에 넣을 이름, 생년월일(양력·음력), 태어난 시각, 성별, 태어난 지역, 받으실 이메일을 적어 주세요.<br>태어난 시각을 모르셔도 됩니다. 시주를 뺀 세 기둥으로 만들고 책에 그렇게 적습니다. 적어 주신 정보는 PDF를 만드는 데만 쓰고, 발송 후 늦어도 30일 안에 지웁니다.</p>
     </div>
   </section>
 
   <footer>
     <p><b>동네보살</b> · <a href="/">dongnebosal.com</a> · 문의 <a href="mailto:kajam0623@gmail.com">kajam0623@gmail.com</a></p>
     <p>전통 명리 해석에 따른 참고용입니다. 의료·법률·투자 판단의 근거로 쓰지 마세요. 계산은 동네보살 만세력 엔진을 그대로 씁니다 — 사주·오행·십성·절기·월운이 같으면 언제 계산해도 값은 같습니다.</p>
-    <p>입력한 생년월일은 서버로 전송되지 않습니다. <a href="/privacy.html">개인정보처리방침</a></p>
+    <p>무료 맛보기 한 쪽에 넣은 생년월일은 서버로 보내지 않습니다. 17쪽 주문 때 적어 주신 정보는 PDF를 만드는 데만 쓰고, 발송 후 늦어도 30일 안에 지웁니다. <a href="/privacy.html">개인정보처리방침</a></p>
   </footer>
 </div>
 
+<a class="stick" href="/order/">17쪽 맞춤 PDF 신청 · 선착순 1,000원부터</a>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="saju.js"></script>
@@ -480,7 +491,7 @@ footer a{text-decoration:none;border-bottom:1px solid var(--line)}
       leapWrap.hidden = true; fleap.checked = false;
       fy.value = v[0]; fm.value = v[1]; fillDays(); fd.value = v[2];
       document.querySelector('input[name="sex"][value="' + v[3] + '"]').checked = true;
-      submit(v[0] + '년 ' + (v[3]==='m'?'남':'여') + ' 예시');
+      submit('가상의 예시 인물 · ' + v[0] + '년 ' + (v[3]==='m'?'남':'여'));
     });
   });
 
@@ -534,7 +545,7 @@ footer a{text-decoration:none;border-bottom:1px solid var(--line)}
 
   // 첫 화면 — 예시 한 사람을 미리 채워 둔다
   fy.value = 1990; fm.value = 3; fillDays(); fd.value = 15;
-  state.sampleLabel = '1990년 남 예시';
+  state.sampleLabel = '가상의 예시 인물 · 1990년 남';
   build({ y:1990, m:3, d:15, male:true });
 })();
 </script>
