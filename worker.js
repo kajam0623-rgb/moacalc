@@ -1,6 +1,7 @@
 /* 동네보살 자체 방문 통계.
    POST /api/hit  페이지가 보내는 조회·이벤트 기록 (build_site.js 의 비콘, hub.html 의 track())
    POST /api/invite  궁합 초대 링크 만들기(사주 글자만), GET /api/invite?i=  받기 — 7일 보관
+   GET  /api/seats  리틀리 판매 쪽에 박힌 선착순 상품 남은 수량(5분 캐시) — /order/ 가 보여 준다
    POST /api/order  2027 PDF 주문 정보(생년월일·시 필수) 받고 주문 번호 돌려주기 — 30일 뒤 지움
    POST /api/review  2027 PDF 구매 후기 받기(확인 전 'new'), GET /api/review  공개된 후기 목록
    GET  /admin    대시보드. ADMIN_PASS 비밀값이 없으면 404, 있으면 Basic 인증
@@ -22,6 +23,7 @@ export default {
     if (u.protocol === "http:") { u.protocol = "https:"; return Response.redirect(u.toString(), 301); }   // http 주소가 그대로 열려 중복 주소가 되던 것(2026-10-21)
     if (pathname === "/api/hit") return req.method === "POST" ? hit(req, env) : new Response(null, { status: 405 });
     if (pathname === "/api/invite") return req.method === "POST" ? inviteMake(req, env) : req.method === "GET" ? inviteGet(req, env) : new Response(null, { status: 405 });
+    if (pathname === "/api/seats") return seats(req);
     if (pathname === "/api/order") return req.method === "POST" ? orderMake(req, env) : new Response(null, { status: 405 });
     if (pathname === "/api/review") return req.method === "POST" ? reviewMake(req, env) : req.method === "GET" ? reviewList(env) : new Response(null, { status: 405 });
     if (pathname === "/admin") return admin(req, env);
@@ -303,6 +305,22 @@ async function reviewMake(req, env) {
 // ---- 2027 PDF 주문 정보(2026-12-16). 리틀리 요청사항은 비어 있는지만 막아서 생년월일·시를 빠뜨린 주문이 왔다.
 // /order/ 에서 먼저 받고 주문 번호를 돌려준다 → 리틀리 요청사항에 번호를 적게 한다. tools/order.js 로 본다
 const PRODUCTS = { one: [1, 1], first: [1, 1], couple: [2, 2], family: [2, 4] };
+// 리틀리 공개 판매 쪽 HTML 의 <script id="data"> (base64 JSON) 에 상품별 stockCount 가 들어 있다(2026-12-16 확인)
+async function seats(req) {
+  const cache = caches.default, key = new Request("https://dongnebosal.com/api/seats");
+  const hit = await cache.match(key);
+  if (hit) return hit;
+  let left = null;
+  try {
+    const h = await (await fetch("https://litt.ly/dongnebosal/sale/47MizvL", { headers: { "user-agent": "Mozilla/5.0" } })).text();
+    const m = h.match(/<script id="data" type="text\/plain">([^<]+)</);
+    const j = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1]), c => c.charCodeAt(0))));
+    for (const b of j.blocks || []) for (const p of b.products || []) if (/선착순/.test(p.productName || "") && p.useStock) left = Math.max(0, +p.stockCount || 0);
+  } catch {}
+  const r = new Response(JSON.stringify({ left }), { headers: { "content-type": "application/json; charset=utf-8", "cache-control": "public, max-age=300" } });
+  if (left !== null) await cache.put(key, r.clone());
+  return r;
+}
 async function orderMake(req, env) {
   const bad = msg => new Response(JSON.stringify({ error: msg }), { status: 400, headers: JSONH });
   let b;
@@ -323,7 +341,7 @@ async function orderMake(req, env) {
     const unk = p.unk === true, time = clean(p.time, 5);
     if (!unk && !/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) return bad(who + "태어난 시각을 적어 주세요. 모르시면 '몰라요'에 표시해 주세요.");
     if (p.g !== "m" && p.g !== "f") return bad(who + "성별을 골라 주세요.");
-    const place = clean(p.place, 10);
+    const place = clean(p.place, 30);
     if (!place) return bad(who + "태어난 지역을 골라 주세요.");
     people.push({ nm, cal: lunar ? "lunar" : "solar", leap: lunar && p.leap === true, date, solar: lunar ? solar : date, time: unk ? "" : time, g: p.g, place });
   }

@@ -20,7 +20,7 @@ if (cmd === "done") {
     console.log(`\n[${r.code}] ${r.day} ${r.status} ${r.product} <${r.email}>`);
     for (const p of r.data ? JSON.parse(r.data) : []) {
       console.log(`  ${p.nm} ${p.cal === "lunar" ? `음력 ${p.date}${p.leap ? "(윤)" : ""} → 양력 ${p.solar}` : p.solar} ${p.time || "시각 모름"} ${p.g} ${p.place}`);
-      console.log(`  node tools/pdf2027/make.js --name ${p.nm} --date ${p.solar}${p.time ? " --time " + p.time : ""} --g ${p.g} --region ${p.place === "해외/모름" ? "unknown" : p.place}`);
+      console.log(`  node tools/pdf2027/make.js --name ${p.nm} --date ${p.solar}${p.time ? " --time " + p.time : ""} --g ${p.g} --region ${/^(해외|모름)/.test(p.place) ? "unknown" : p.place}`);
     }
   }
 }
