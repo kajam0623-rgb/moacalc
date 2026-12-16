@@ -5193,13 +5193,13 @@ function nvPlace(h) {
 /* 2027 맞춤 PDF 배너(2026-12-04, 사용자 "PDF 파는 게 유일한 수익 광고, 잘 보이는 곳에"). 쿠팡을 뺀(NO_CP) 자리 —
    위: 본문 첫 소제목(section·h2) 앞 = 첫 화면 문구 바로 밑, 아래: </main> 앞. 사주 쪽은 결과 안에 따로 있어 뺀다 */
 const PDF_URL = "/order/";   // 2026-12-16 생년월일·시를 먼저 받고 리틀리로 보낸다
-const PDF_CSS = `<style>.pdfb{display:flex;flex-wrap:wrap;align-items:center;gap:12px 14px;margin:18px 0;padding:16px 18px;border-radius:14px;background:#1f2a4a;color:#f3ead6}.pdfb .pb-bt{display:flex;gap:8px;flex:none}.pdfb a{text-decoration:none!important}.pdfb .pb-pv{flex:none;padding:9px 12px;border-radius:10px;border:1px solid #c9962f;color:#f3ead6;font-weight:700;font-size:14px;white-space:nowrap}.pdfb .pb-t{flex:1;min-width:0}.pdfb b{display:block;font-size:16px;color:#fff}.pdfb small{display:block;font-size:13px;color:#d8c9a3;margin-top:3px}.pdfb .pb-go{flex:none;padding:9px 14px;border-radius:10px;background:#c9962f;color:#1f2a4a;font-weight:800;font-size:14px;white-space:nowrap}</style>`;
-const pdfBox = (pos, t, s) => `<!--cp-->${pos === "top" ? PDF_CSS : ""}<div class="pdfb"><span class="pb-t"><b>${t}</b><small>${s}</small></span><span class="pb-bt"><a class="pb-pv" href="/preview/">한 쪽 맛보기</a><a class="pb-go" href="${PDF_URL}" onclick="try{navigator.sendBeacon(&quot;/api/hit&quot;,JSON.stringify({e:&quot;pdf_ad&quot;}))}catch(x){}">신청하기</a></span></div><!--/cp-->`;
+const PDF_CSS = `<style>.pdfb{display:grid;grid-template-columns:64px 1fr;gap:6px 14px;align-items:center;margin:18px 0;padding:14px 16px;border-radius:14px;background:#1f2a4a;color:#e9dfc8}.pdfb img{grid-row:span 2;width:64px;height:auto;border-radius:3px;box-shadow:0 6px 14px rgba(0,0,0,.35);transform:rotate(-3deg)}.pdfb b{display:block;font-size:16px;color:#fff;line-height:1.35}.pdfb small{display:block;font-size:13px;color:#d8c9a3;margin-top:3px;line-height:1.5}.pdfb small em{font-style:normal;color:#f0c35a;font-weight:800}.pdfb .pb-bt{display:flex;gap:8px}.pdfb a{text-decoration:none!important;flex:1;text-align:center;padding:9px 10px;border-radius:10px;font-weight:800;font-size:14px;white-space:nowrap}.pdfb .pb-pv{border:1px solid #c9962f;color:#f3ead6}.pdfb .pb-go{background:#c9962f;color:#1f2a4a}</style>`;
+const pdfBox = (pos, t, s) => `<!--cp-->${pos === "top" ? PDF_CSS : ""}<div class="pdfb"><img src="/preview/pdf/cover-s.webp" width="180" height="255" loading="lazy" alt="2027 맞춤 PDF 표지"><span class="pb-t"><b>${t}</b><small>${s}</small></span><span class="pb-bt"><a class="pb-pv" href="/preview/">책 미리 보기</a><a class="pb-go" href="${PDF_URL}" onclick="try{navigator.sendBeacon(&quot;/api/hit&quot;,JSON.stringify({e:&quot;pdf_ad&quot;}))}catch(x){}">신청하기</a></span></div><!--/cp-->`;
 function pdfPlace(h) {
   const a = h.indexOf('<main id="main">'), z = h.lastIndexOf("</main>");
   if (a < 0 || z < a) return h;
-  const top = pdfBox("top", "2027 맞춤 PDF (17쪽)", "내 사주로 뽑은 달별 흐름과 좋은 날 36일, 결제 후 24시간 안에 이메일로 보내 드려요. 선착순 30명 1,000원(정가 5,000원) · 2인 8,900원 · 가족 14,900원");
-  const bot = pdfBox("bot", "2027 맞춤 PDF (17쪽)", "내 사주로 뽑은 달별 흐름과 좋은 날 36일, 결제 후 24시간 안에 이메일로 보내 드려요. 선착순 30명 1,000원(정가 5,000원) · 2인 8,900원 · 가족 14,900원");
+  const top = pdfBox("top", "내 생일로 그린 2027년 17쪽 사주 책", "열두 달 흐름과 좋은 날 36일을 이메일로 · <em>선착순 1,000원</em> (정가 5,000원)");
+  const bot = pdfBox("bot", "내 생일로 그린 2027년 17쪽 사주 책", "열두 달 흐름과 좋은 날 36일을 이메일로 · <em>선착순 1,000원</em> (정가 5,000원)");
   const m = /<section\b|<h2\b/.exec(h.slice(a, z));
   const i = m ? a + m.index : a + 16;
   return h.slice(0, i) + top + h.slice(i, z) + bot + h.slice(z);

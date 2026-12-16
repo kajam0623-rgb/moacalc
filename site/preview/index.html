@@ -195,10 +195,24 @@ footer a{text-decoration:none;border-bottom:1px solid var(--line)}
   .lead{font-size:15.5px}
   .sheet{padding:28px 26px 22px}
 }
+.pdf-cv{float:right;margin:14px 0 6px 14px}.pdf-cv img{display:block;width:62px;height:auto;border-radius:3px;box-shadow:0 6px 14px rgba(31,42,74,.3);transform:rotate(3deg)}
 .pdf-line{margin-top:12px;font-size:14px;color:var(--ink-soft)}
 .pdf-go{display:inline-block;margin-top:10px;padding:11px 18px;border-radius:12px;background:var(--seal,#9C2B22);color:#fff;font-weight:800;text-decoration:none}
 .stick{display:none}
+.gal{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:14px 20px 10px;margin:0 -20px;scroll-padding:0 20px;scrollbar-width:thin}
+.gal figure{flex:0 0 62%;max-width:250px;scroll-snap-align:start;cursor:zoom-in}
+.gal img{display:block;width:100%;height:auto;border-radius:3px;background:#fff;box-shadow:0 4px 14px rgba(42,35,28,.16)}
+.gal figcaption{margin-top:8px;font-size:13px;line-height:1.5}
+.gal figcaption b{display:block;color:var(--seal);font-size:12px}
+.uses-h{font-family:var(--serif);font-weight:600;font-size:17px;margin-top:22px}
+.uses{list-style:none;margin-top:8px;border-top:1px solid var(--line)}
+.uses li{padding:11px 0;border-bottom:1px solid var(--line);font-size:14px}
+.uses li span{float:right;font-size:12px;color:var(--gold);font-weight:700;margin-left:10px}
+dialog{border:0;padding:0;background:transparent;max-width:96vw;max-height:94vh}
+dialog::backdrop{background:rgba(20,16,12,.8)}
+dialog img{display:block;max-width:96vw;max-height:94vh;border-radius:4px}
 @media (max-width:720px){
+  .pdf-go{display:none}
   .stick{display:block;position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:20;padding:14px;border-radius:14px;background:var(--seal,#9C2B22);color:#fff;font-weight:800;text-align:center;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.18)}
   body{padding-bottom:76px}
   .toast{bottom:90px}
@@ -227,7 +241,7 @@ footer a{text-decoration:none;border-bottom:1px solid var(--line)}
     <p class="eyebrow">2027 정미년, 한 쪽 맛보기</p>
     <h1>2027년, 내 사주에서<br><em>먼저 조심할 한 달</em>과<br>돈 들어오는 달은?</h1>
     <p class="lead">같은 2027년이라도 사람마다 밀 달과 비킬 달이 다릅니다. 생년월일만 넣으면 <b>그 달을 한 쪽으로</b> 보여 드립니다.</p>
-    <p class="pdf-line">내 사주로 만드는 2027년 17쪽 맞춤 PDF · <b>선착순 30명 1,000원</b>(정가 5,000원) · 결제 후 24시간 안에 이메일로 보내 드려요.</p>
+    <a class="pdf-cv" href="#gal" aria-label="17쪽 책 견본 보기"><img src="/preview/pdf/cover-s.webp" width="180" height="255" alt="2027 맞춤 PDF 표지 견본"></a><p class="pdf-line">내 사주로 만드는 2027년 17쪽 맞춤 PDF · <b>선착순 30명 1,000원</b>(정가 5,000원) · 결제 후 24시간 안에 이메일로 보내 드려요.</p>
     <a class="pdf-go" href="/order/">내 2027 PDF 신청하기</a>
     <p class="quote-line">2027년은 2월 4일 오전 10시 46분, 입춘에 열립니다. 설날은 그 사흘 뒤인 2월 7일이고요.</p>
   </section>
@@ -301,6 +315,29 @@ footer a{text-decoration:none;border-bottom:1px solid var(--line)}
   </section>
 
   <section class="block">
+    <h2>17쪽은 <em>이렇게</em> 생겼어요</h2>
+    <p class="sub">옆으로 넘겨 보세요. 누르면 크게 보여요. 가상의 인물 "홍길동"으로 만든 견본이고, 주문하시면 내 이름과 사주로 다시 계산해 만들어요.</p>
+  <div class="gal" id="gal">
+    <figure><img src="/preview/pdf/summary.webp" width="760" height="1076" loading="lazy" alt="한 장 요약 쪽 견본"><figcaption><b>p.3 한 장 요약</b>올해를 한 문장으로, 힘이 실리는 달과 쉬어 갈 달</figcaption></figure>
+    <figure><img src="/preview/pdf/months.webp" width="760" height="1076" loading="lazy" alt="열두 달 풀이 쪽 견본"><figcaption><b>p.12–13 열두 달 풀이</b>달마다 해 볼 일과 미룰 일</figcaption></figure>
+    <figure><img src="/preview/pdf/gooddays.webp" width="760" height="1076" loading="lazy" alt="좋은 날 36일 쪽 견본"><figcaption><b>p.15 좋은 날 36일</b>달마다 세 날, 날짜와 요일까지</figcaption></figure>
+    <figure><img src="/preview/pdf/table.webp" width="760" height="1076" loading="lazy" alt="일마다 좋은 달 표 견본"><figcaption><b>p.14 일마다 좋은 달</b>계약·이사·공부·만남·큰 지출·건강검진</figcaption></figure>
+    <figure><img src="/preview/pdf/money.webp" width="760" height="1076" loading="lazy" alt="돈 쪽 견본"><figcaption><b>p.8 돈</b>회사원·내 일 하는 사람·모으는 사람으로 나눠서</figcaption></figure>
+    <figure><img src="/preview/pdf/pillars.webp" width="760" height="1076" loading="lazy" alt="여덟 글자 지도 쪽 견본"><figcaption><b>p.5 여덟 글자 지도</b>내 사주 원국과 오행</figcaption></figure>
+    <figure><img src="/preview/pdf/planner.webp" width="760" height="1076" loading="lazy" alt="2027 계획표 쪽 견본"><figcaption><b>p.16 나의 2027 계획표</b>직접 적어 넣는 쪽</figcaption></figure>
+  </div>
+    <dialog id="zoom"><img alt=""></dialog>
+    <h3 class="uses-h">이럴 때 펴 보세요</h3>
+  <ul class="uses">
+    <li>이사나 계약 날짜를 잡아야 할 때<span>p.14·15</span></li>
+    <li>면접, 첫 만남, 고백처럼 날을 고를 수 있을 때<span>p.15</span></li>
+    <li>이번 달 일이 꼬인다 싶을 때, 원래 쉬어 가는 달인지 확인<span>p.12–13</span></li>
+    <li>큰돈을 쓰거나 모으기 시작할 때<span>p.8</span></li>
+    <li>새해 계획을 세울 때, 달력 옆에 두고<span>p.16</span></li>
+  </ul>
+  </section>
+
+  <section class="block">
     <h2>무료 한 쪽과 <em>17쪽</em>, 어디가 다른가</h2>
     <p class="sub">지금 본 것은 띠와 일간으로 짚은 한 쪽입니다. 17쪽은 태어난 시각까지 넣어 사주 원국을 세우고, 열두 달을 전부 펼칩니다.</p>
     <div class="compare">
@@ -343,6 +380,16 @@ footer a{text-decoration:none;border-bottom:1px solid var(--line)}
 </div>
 
 <a class="stick" href="/order/">17쪽 맞춤 PDF 신청 · 선착순 1,000원부터</a>
+<script>
+(function(){
+  var zoom = document.getElementById("zoom");
+  document.getElementById("gal").addEventListener("click", function(e){
+    var f = e.target.closest("figure"); if (!f || !zoom.showModal) return;
+    var im = f.querySelector("img"); zoom.querySelector("img").src = im.src; zoom.querySelector("img").alt = im.alt; zoom.showModal();
+  });
+  zoom.addEventListener("click", function(){ zoom.close(); });
+})();
+</script>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="saju.js"></script>
