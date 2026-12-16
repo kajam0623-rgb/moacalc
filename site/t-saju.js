@@ -612,7 +612,7 @@ TOOLS.push({id:"saju",cat:"재미·운세",icon:"",name:"사주팔자 만세력"
         '<div class="sj-confirm"><div class="k">이 정보로 풀었습니다</div><b>양력 '+y+'년 '+mo+'월 '+d+'일 · '+(B.exact?B.exact+' (적어 주신 시각)':h==null?'태어난 시각 모름':escH(tLab))+' · '+(male?'남':'여')+'</b>'+
         '<p>넣어 주신 생년월일은 이 기기 안에서만 계산했고 서버로 보내지 않았습니다. 잘못 넣었다면 위 칸을 고쳐 다시 보세요.</p></div>'+termWarn+
         // 2027 맞춤 PDF = 유일한 수익(2026-12-04 사용자). 맨 끝 상자는 폰 약 11,000px 아래라 확인 카드 바로 밑, 결과 맨 위에 둔다
-        '<a class="pdfw-go" href="https://litt.ly/dongnebosal/sale/47MizvL" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:14px;margin:12px 0;padding:16px 18px;border-radius:14px;background:#1f2a4a;color:#f3ead6;text-decoration:none">'+
+        '<a class="pdfw-go" href="/order/" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:14px;margin:12px 0;padding:16px 18px;border-radius:14px;background:#1f2a4a;color:#f3ead6;text-decoration:none">'+
         '<span style="flex:1;min-width:0"><b style="display:block;font-size:16px;color:#fff">'+(nmHon(nm)?escH(nmHon(nm))+'의 길일은?':'나의 길일은?')+'</b><small style="display:block;font-size:13px;color:#d8c9a3;margin-top:3px">2027년 만세력으로 뽑은 좋은 날 36일 · 선착순 30명 1,000원 (정가 5,000원)</small></span>'+
         '<span style="flex:none;padding:9px 14px;border-radius:10px;background:#c9962f;color:#1f2a4a;font-weight:800;font-size:14px;white-space:nowrap">신청하기</span></a>'+
         sjSumHtml({p:p,cnt:cnt,G:G,strong:st.strong,yEl:yEl,nm:nmHon(nm),hasH:!!p.h,traits:TRAITS})+
@@ -664,8 +664,8 @@ TOOLS.push({id:"saju",cat:"재미·운세",icon:"",name:"사주팔자 만세력"
         'background:var(--surface-2);color:var(--ink);font:inherit;font-weight:700;border-radius:10px;cursor:pointer">'+
         'PDF로 저장 · 인쇄</button>'+
         '<div style="color:var(--muted);font-size:12px;margin-top:6px">인쇄 창에서 대상을 “PDF로 저장”으로 고르면 됩니다.</div></div>'+
-        '<div class="pdfw" style="text-align:center;margin:14px 0 4px;padding:14px;border:1px dashed var(--line-2);border-radius:12px"><b>2027 신년운세 정미년 사주 17쪽 맞춤 PDF (절기 12개월)</b><div style="color:var(--muted);font-size:13px;margin:4px 0 10px">1인 선착순 30명 1,000원 (정가 5,000원) · 2인·커플 8,900원 · 가족 4인 14,900원<br>리틀리에서 결제하면 24시간 안에 PDF로 보내드려요.</div>'+
-        '<a id="pdfw" href="https://litt.ly/dongnebosal/sale/47MizvL" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:11px 20px;border:0;background:var(--accent,#c8863a);color:#fff;font-weight:800;border-radius:10px;text-decoration:none">리틀리에서 신청하기</a><div style="font-size:13px;margin-top:8px"><a href="/preview/">무료 맛보기 1쪽 먼저 보기</a></div></div>'+
+        '<div class="pdfw" style="text-align:center;margin:14px 0 4px;padding:14px;border:1px dashed var(--line-2);border-radius:12px"><b>2027 신년운세 정미년 사주 17쪽 맞춤 PDF (절기 12개월)</b><div style="color:var(--muted);font-size:13px;margin:4px 0 10px">1인 선착순 30명 1,000원 (정가 5,000원) · 2인·커플 8,900원 · 가족 4인 14,900원<br>생년월일을 적고 결제하면 24시간 안에 PDF로 보내드려요.</div>'+
+        '<a id="pdfw" href="/order/" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:11px 20px;border:0;background:var(--accent,#c8863a);color:#fff;font-weight:800;border-radius:10px;text-decoration:none">신청하기</a><div style="font-size:13px;margin-top:8px"><a href="/preview/">무료 맛보기 1쪽 먼저 보기</a></div></div>'+
         '<p class="note">'+p.tti+'띠 · 절기(태양황경) 기반 만세력 · 진태양시 보정 '+(corr?"적용":"미적용")+'. 타고난 힘의 세기는 태어난 달과 날의 자리를 무겁게 쳐서 재고, 받쳐 주는 기운은 넘치면 덜고 덜 찼으면 채우는 기준으로 골랐습니다. 전통 명리학의 해석 틀에 따른 참고용 풀이입니다.</p>';
       var pdfBtn=el.querySelector("#pdf");
       if(pdfBtn)pdfBtn.addEventListener("click",function(){track("saju_print",{});window.print();});

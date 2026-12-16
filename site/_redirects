@@ -3,6 +3,8 @@
 /preview/ /preview/index.html 200
 /review /review/ 301
 /review/ /review/index.html 200
+/order /order/ 301
+/order/ /order/index.html 200
 /lotto.html / 301
 /draw.html / 301
 /ladder.html / 301

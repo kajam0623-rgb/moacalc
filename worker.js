@@ -321,7 +321,7 @@ async function orderMake(req, env) {
     const lunar = p.cal === "lunar";
     if (lunar && !/^\d{4}-\d{2}-\d{2}$/.test(solar)) return bad(who + "음력 날짜를 양력으로 바꾸지 못했어요. 날짜·윤달을 확인해 주세요.");
     const unk = p.unk === true, time = clean(p.time, 5);
-    if (!unk && !/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) return bad(who + "태어난 시각을 적어 주세요. 모르시면 '모름'을 눌러 주세요.");
+    if (!unk && !/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) return bad(who + "태어난 시각을 적어 주세요. 모르시면 '몰라요'에 표시해 주세요.");
     if (p.g !== "m" && p.g !== "f") return bad(who + "성별을 골라 주세요.");
     const place = clean(p.place, 10);
     if (!place) return bad(who + "태어난 지역을 골라 주세요.");
