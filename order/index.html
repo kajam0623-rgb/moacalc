@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>2027 맞춤 PDF 주문 정보 적기 · 동네보살</title>
+<meta name="description" content="동네보살 2027 신년운세 맞춤 PDF를 만들 생년월일·태어난 시각을 적는 곳입니다.">
+<meta name="robots" content="noindex, follow">
+<meta name="theme-color" content="#F8F2E6">
+<link rel="canonical" href="https://dongnebosal.com/order/">
+<style>
+:root{--paper:#F8F2E6;--sheet:#FCF8EE;--ink:#2A231C;--ink-soft:#574B3C;--ink-mute:#8A7C68;--seal:#9C2B22;--gold:#9A7B3F;--line:#D9CDB4;--navy:#1f2a4a;
+  --sans:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);font:15px/1.7 var(--sans);word-break:keep-all;overflow-wrap:break-word;-webkit-font-smoothing:antialiased}
+.wrap{max-width:640px;margin:0 auto;padding:0 20px 64px}
+a{color:inherit}
+.top{display:flex;align-items:baseline;justify-content:space-between;padding:16px 0 12px;border-bottom:1px solid var(--line)}
+.brand{font-weight:700;font-size:14px;letter-spacing:.16em;color:var(--seal);text-decoration:none}
+.top span{font-size:11px;letter-spacing:.12em;color:var(--ink-mute)}
+h1{font-size:26px;line-height:1.4;letter-spacing:-.03em;margin:22px 0 8px}
+.lead{color:var(--ink-soft)}
+.steps{margin:16px 0;padding:14px 16px;border-radius:12px;background:var(--navy);color:#f3ead6}
+.steps b{color:#fff}
+.note{font-size:13px;color:var(--ink-mute);margin-top:6px}
+form{background:var(--sheet);border:1px solid var(--line);border-radius:14px;padding:18px 16px;margin-top:18px}
+label{display:block;font-weight:600;margin:14px 0 6px}
+input[type=text],input[type=email],input[type=date],input[type=time],input[type=number],select{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+input:disabled{background:#eee7d8;color:var(--ink-mute)}
+.opts{display:grid;gap:8px}
+.opts label,.radio label,.chk{font-weight:400;margin:0;display:flex;gap:8px;align-items:center}
+.opts label{padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;justify-content:space-between}
+.opts label span:first-child{display:flex;gap:8px;align-items:center}
+fieldset{border:1px dashed var(--line);border-radius:12px;padding:12px 14px;margin-top:18px}
+legend{font-weight:700;padding:0 6px}
+.row{display:flex;gap:10px}.row>div{flex:1}
+@media (max-width:520px){.row{flex-direction:column;gap:0}}
+.radio{display:flex;gap:16px;flex-wrap:wrap}
+.lun{display:none;gap:8px}.lun.on{display:flex}
+.lun>*{flex:1}
+.cv{font-size:13px;color:var(--gold);margin-top:4px;min-height:1em}
+.agree{font-weight:400;font-size:13px;color:var(--ink-soft);margin-top:18px}
+.hp{position:absolute;left:-9999px}
+button,.pay{display:block;margin-top:18px;width:100%;padding:13px;border:0;border-radius:12px;background:var(--seal);color:#fff;font:inherit;font-weight:800;cursor:pointer;text-align:center;text-decoration:none}
+button:disabled{opacity:.6}
+.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+#msg{margin-top:12px;font-weight:600;color:var(--seal)}
+#done{display:none;margin-top:18px;background:var(--sheet);border:2px solid var(--seal);border-radius:14px;padding:20px 16px;text-align:center}
+#code{font-size:34px;font-weight:800;letter-spacing:.18em;color:var(--seal);margin:6px 0}
+footer{margin-top:44px;padding-top:16px;border-top:1px solid var(--line);font-size:12px;color:var(--ink-mute)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top"><a class="brand" href="/">동네보살</a><span>2027 맞춤 PDF · 주문</span></header>
+
+  <h1>2027 맞춤 PDF, 먼저 생년월일을 적어 주세요</h1>
+  <p class="lead">사주 책은 생년월일과 태어난 시각으로 계산합니다. 정보가 빠지면 책을 만들 수 없어서 결제 전에 여기서 먼저 받습니다.</p>
+  <div class="steps"><b>1.</b> 아래 정보를 적고 주문 번호를 받습니다.<br><b>2.</b> 리틀리에서 결제하면서 요청사항 칸에 <b>주문 번호</b>를 적어 주세요.<br><b>3.</b> 결제 후 24시간 안에 이메일로 PDF를 보내 드립니다.</div>
+
+  <form id="f" novalidate>
+    <label>상품</label>
+    <div class="opts">
+      <label><span><input type="radio" name="product" value="first" checked> 1인 · 선착순 30명</span><span><s style="color:var(--ink-mute)">5,000원</s> 1,000원</span></label>
+      <label><span><input type="radio" name="product" value="one"> 1인</span><span>5,000원</span></label>
+      <label><span><input type="radio" name="product" value="couple"> 2인 커플·부부</span><span>8,900원</span></label>
+      <label><span><input type="radio" name="product" value="family"> 가족 4인까지</span><span>14,900원</span></label>
+    </div>
+
+    <div id="people"></div>
+    <button type="button" class="ghost" id="add" style="display:none">+ 한 분 더 적기</button>
+
+    <label for="email">PDF 받으실 이메일</label>
+    <input id="email" type="email" maxlength="80" autocomplete="email" required>
+
+    <input class="hp" type="text" name="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <label class="agree chk"><input type="checkbox" id="agree"> 개인정보 수집에 동의합니다. 이메일과 생년월일·시각·성별·태어난 지역을 PDF를 만들어 보내는 데만 쓰고, 보낸 뒤 지웁니다(늦어도 30일 뒤 자동 삭제). <a href="/privacy.html">개인정보처리방침</a></label>
+
+    <button type="submit" id="go">주문 번호 받기</button>
+    <div id="msg" role="alert"></div>
+  </form>
+
+  <div id="done">
+    <p>주문 번호</p>
+    <div id="code"></div>
+    <p>리틀리 결제 화면의 <b>요청사항</b> 칸에 이 번호를 적어 주세요.</p>
+    <button type="button" class="ghost" id="copy">번호 복사하기</button>
+    <a class="pay" id="pay" href="https://litt.ly/dongnebosal/sale/47MizvL" target="_blank" rel="noopener noreferrer">리틀리에서 결제하기</a>
+    <p class="note">결제가 끝나면 24시간 안에 적어 주신 이메일로 PDF를 보내 드립니다.</p>
+  </div>
+
+  <footer>
+    <p><b>동네보살</b> · <a href="/">dongnebosal.com</a> · <a href="/preview/">무료 맛보기 1쪽</a> · <a href="/review/">구매 후기</a> · <a href="/privacy.html">개인정보처리방침</a></p>
+    <p>전통 명리 해석에 따른 참고용입니다. 의료·법률·투자 판단의 근거로 쓰지 마세요.</p>
+  </footer>
+</div>
+<script src="/vendor-lunar.js"></script>
+<script>
+(function(){
+  var MAX = { first: 1, one: 1, couple: 2, family: 4 }, MIN = { first: 1, one: 1, couple: 2, family: 2 };
+  var REG = ["서울","부산","대구","인천","광주","대전","울산","세종","경기","강원","충북","충남","전북","전남","경북","경남","제주","해외/모름"];
+  var box = document.getElementById("people"), add = document.getElementById("add"), f = document.getElementById("f");
+  var msg = document.getElementById("msg"), go = document.getElementById("go");
+  var seq = 0;
+  function prod(){ return f.querySelector("input[name=product]:checked").value; }
+  function block(i){
+    var d = document.createElement("fieldset"), k = "p" + (seq++);
+    var mo = "", dd = "";
+    for (var m = 1; m <= 12; m++) mo += '<option value="' + m + '">' + m + '월</option>';
+    for (var j = 1; j <= 30; j++) dd += '<option value="' + j + '">' + j + '일</option>';
+    d.innerHTML = '<legend>' + (i + 1) + '번째 분</legend>' +
+      '<label for="' + k + 'n">표지에 넣을 이름·호칭</label><input id="' + k + 'n" class="nm" type="text" maxlength="10" placeholder="예: 김지은">' +
+      '<label>생일 기준</label><div class="radio"><label><input type="radio" name="' + k + 'c" value="solar" checked> 양력</label><label><input type="radio" name="' + k + 'c" value="lunar"> 음력</label></div>' +
+      '<div class="sol"><label for="' + k + 'd">생년월일(양력)</label><input id="' + k + 'd" class="dt" type="date" min="1920-01-01" max="2026-12-31"></div>' +
+      '<div class="lun"><div><label>음력 연도</label><input class="ly" type="number" min="1920" max="2026" placeholder="1990" inputmode="numeric"></div><div><label>월</label><select class="lm">' + mo + '</select></div><div><label>일</label><select class="ld">' + dd + '</select></div></div>' +
+      '<label class="chk lunx" style="display:none"><input type="checkbox" class="ll"> 윤달</label><div class="cv"></div>' +
+      '<label for="' + k + 't">태어난 시각</label><input id="' + k + 't" class="tm" type="time">' +
+      '<label class="chk" style="margin-top:6px"><input type="checkbox" class="unk"> 태어난 시각을 몰라요 (시주를 빼고 만들어요)</label>' +
+      '<label>성별</label><div class="radio"><label><input type="radio" name="' + k + 'g" value="f"> 여자</label><label><input type="radio" name="' + k + 'g" value="m"> 남자</label></div>' +
+      '<label for="' + k + 'r">태어난 지역</label><select id="' + k + 'r" class="rg"><option value="">고르세요</option>' + REG.map(function(r){ return '<option>' + r + '</option>'; }).join("") + '</select>' +
+      (i >= MIN[prod()] ? '<button type="button" class="ghost del" style="margin-top:12px">이 분 빼기</button>' : '');
+    var q = function(c){ return d.querySelector(c); };
+    d.querySelectorAll('input[name=' + k + 'c]').forEach(function(r){ r.addEventListener("change", function(){
+      var lun = q('input[name=' + k + 'c]:checked').value === "lunar";
+      q(".sol").style.display = lun ? "none" : ""; q(".lun").classList.toggle("on", lun); q(".lunx").style.display = lun ? "" : "none"; conv(); }); });
+    ["ly","lm","ld","ll"].forEach(function(c){ q("." + c).addEventListener("input", conv); q("." + c).addEventListener("change", conv); });
+    function conv(){
+      d.dataset.solar = ""; var cv = q(".cv"); cv.textContent = "";
+      if (q('input[name=' + k + 'c]:checked').value !== "lunar") return;
+      var y = +q(".ly").value, m = +q(".lm").value, dy = +q(".ld").value, leap = q(".ll").checked, K = window.KoreanLunarCalendar;
+      if (!y || !K) return;
+      var cal = new K();
+      if (!cal.setLunarDate(y, m, dy, leap)) { cv.textContent = "그 해에는 음력 " + m + "월" + (leap ? "(윤달)" : "") + " " + dy + "일이 없어요."; return; }
+      var s = cal.getSolarCalendar(), v = s.year + "-" + String(s.month).padStart(2, "0") + "-" + String(s.day).padStart(2, "0");
+      d.dataset.solar = v; cv.textContent = "양력으로는 " + s.year + "년 " + s.month + "월 " + s.day + "일이에요.";
+    }
+    q(".unk").addEventListener("change", function(){ q(".tm").disabled = this.checked; if (this.checked) q(".tm").value = ""; });
+    var del = q(".del"); if (del) del.addEventListener("click", function(){ d.remove(); relabel(); });
+    return d;
+  }
+  function relabel(){
+    var fs = box.querySelectorAll("fieldset");
+    fs.forEach(function(x, i){ x.querySelector("legend").textContent = (i + 1) + "번째 분"; });
+    add.style.display = fs.length < MAX[prod()] ? "" : "none";
+  }
+  function reset(){
+    var p = prod(), have = box.querySelectorAll("fieldset").length;
+    while (have > MAX[p]) { box.lastElementChild.remove(); have--; }
+    while (have < MIN[p]) { box.appendChild(block(have)); have++; }
+    relabel();
+  }
+  f.querySelectorAll("input[name=product]").forEach(function(r){ r.addEventListener("change", reset); });
+  add.addEventListener("click", function(){ box.appendChild(block(box.querySelectorAll("fieldset").length)); relabel(); });
+  var pre = new URLSearchParams(location.search).get("p");
+  if (pre && MAX[pre]) f.querySelector('input[name=product][value=' + pre + ']').checked = true;
+  reset();
+
+  function collect(){
+    var out = [], err = "", fs = box.querySelectorAll("fieldset");
+    fs.forEach(function(d, i){
+      if (err) return;
+      var who = fs.length > 1 ? (i + 1) + "번째 분의 " : "";
+      var q = function(c){ return d.querySelector(c); };
+      var cal = d.querySelector('input[type=radio][value=lunar]').checked ? "lunar" : "solar";
+      var g = d.querySelector('input[type=radio][value=f]').checked ? "f" : d.querySelector('input[type=radio][value=m]').checked ? "m" : "";
+      var p = { nm: q(".nm").value.trim(), cal: cal, unk: q(".unk").checked, time: q(".tm").value, g: g, place: q(".rg").value };
+      if (cal === "lunar") {
+        var y = q(".ly").value;
+        p.date = y ? y + "-" + String(q(".lm").value).padStart(2, "0") + "-" + String(q(".ld").value).padStart(2, "0") : "";
+        p.leap = q(".ll").checked; p.solar = d.dataset.solar || "";
+      } else p.date = q(".dt").value;
+      if (!p.nm) err = who + "표지에 넣을 이름을 적어 주세요.";
+      else if (!p.date) err = who + "생년월일을 적어 주세요.";
+      else if (cal === "lunar" && !p.solar) err = who + "음력 날짜를 확인해 주세요.";
+      else if (!p.unk && !p.time) err = who + "태어난 시각을 적어 주세요. 모르시면 '몰라요'에 표시해 주세요.";
+      else if (!p.g) err = who + "성별을 골라 주세요.";
+      else if (!p.place) err = who + "태어난 지역을 골라 주세요.";
+      out.push(p);
+    });
+    return err ? { err: err } : { people: out };
+  }
+  f.addEventListener("submit", function(e){
+    e.preventDefault(); msg.textContent = "";
+    var c = collect(); if (c.err) { msg.textContent = c.err; return; }
+    var email = document.getElementById("email").value.trim();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { msg.textContent = "PDF 받으실 이메일을 확인해 주세요."; return; }
+    if (!document.getElementById("agree").checked) { msg.textContent = "개인정보 수집에 동의해 주세요."; return; }
+    go.disabled = true; go.textContent = "보내는 중…";
+    fetch("/api/order", { method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ product: prod(), email: email, people: c.people, hp: f.elements.hp.value }) })
+      .then(function(r){ return r.json().then(function(j){ return { ok: r.ok, j: j }; }); })
+      .then(function(x){
+        if (!x.ok) { msg.textContent = x.j.error || "다시 시도해 주세요."; go.disabled = false; go.textContent = "주문 번호 받기"; return; }
+        document.getElementById("code").textContent = x.j.code;
+        f.style.display = "none"; document.getElementById("done").style.display = "block";
+        document.getElementById("done").scrollIntoView({ block: "start" });
+      })
+      .catch(function(){ msg.textContent = "보내지 못했어요. 잠시 뒤 다시 시도해 주세요."; go.disabled = false; go.textContent = "주문 번호 받기"; });
+  });
+  document.getElementById("copy").addEventListener("click", function(){
+    var t = document.getElementById("code").textContent, b = this;
+    (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function(){ b.textContent = "복사했어요"; }, function(){ b.textContent = "번호를 길게 눌러 복사해 주세요"; });
+  });
+})();
+</script>
+</body>
+</html>

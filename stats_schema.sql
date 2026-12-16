@@ -12,3 +12,4 @@ CREATE TABLE IF NOT EXISTS errors (day TEXT NOT NULL, path TEXT NOT NULL, msg TE
 -- 2027 PDF 구매 후기(2026-12-15). name 은 가린 표시 이름(김○○)만. email·extra(추가 1권 받을 사람 생년월일·성별·시각)는
 -- 주문 대조와 추가 1권 발송에만 쓰고 60일 뒤 지운다. status: new(확인 전) → ok(공개) / hide(비공개). h 는 하루 3건 제한용 일방향 값
 CREATE TABLE IF NOT EXISTS reviews (id TEXT PRIMARY KEY, day TEXT NOT NULL, stars INTEGER NOT NULL, body TEXT NOT NULL, name TEXT NOT NULL, email TEXT NOT NULL, extra TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'new', h TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS orders (code TEXT PRIMARY KEY, day TEXT NOT NULL, product TEXT NOT NULL, email TEXT NOT NULL, data TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'new', h TEXT NOT NULL);

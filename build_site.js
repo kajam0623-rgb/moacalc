@@ -5192,7 +5192,7 @@ function nvPlace(h) {
 }
 /* 2027 맞춤 PDF 배너(2026-12-04, 사용자 "PDF 파는 게 유일한 수익 광고, 잘 보이는 곳에"). 쿠팡을 뺀(NO_CP) 자리 —
    위: 본문 첫 소제목(section·h2) 앞 = 첫 화면 문구 바로 밑, 아래: </main> 앞. 사주 쪽은 결과 안에 따로 있어 뺀다 */
-const PDF_URL = "https://litt.ly/dongnebosal/sale/47MizvL";
+const PDF_URL = "/order/";   // 2026-12-16 생년월일·시를 먼저 받고 리틀리로 보낸다
 const PDF_CSS = `<style>.pdfb{display:flex;align-items:center;gap:14px;margin:18px 0;padding:16px 18px;border-radius:14px;background:#1f2a4a;color:#f3ead6;text-decoration:none!important}.pdfb:hover{background:#263359}.pdfb .pb-t{flex:1;min-width:0}.pdfb b{display:block;font-size:16px;color:#fff}.pdfb small{display:block;font-size:13px;color:#d8c9a3;margin-top:3px}.pdfb .pb-go{flex:none;padding:9px 14px;border-radius:10px;background:#c9962f;color:#1f2a4a;font-weight:800;font-size:14px;white-space:nowrap}</style>`;
 const pdfBox = (pos, t, s) => `<!--cp-->${pos === "top" ? PDF_CSS : ""}<a class="pdfb" href="${PDF_URL}" target="_blank" rel="noopener" onclick="try{navigator.sendBeacon(&quot;/api/hit&quot;,JSON.stringify({e:&quot;pdf_ad&quot;}))}catch(x){}"><span class="pb-t"><b>${t}</b><small>${s}</small></span><span class="pb-go">신청하기</span></a><!--/cp-->`;
 function pdfPlace(h) {
@@ -5381,7 +5381,7 @@ fs.writeFileSync(path.join(OUT, INDEXNOW_KEY+".txt"), INDEXNOW_KEY);
 // Cloudflare(wrangler.jsonc) 용 — vercel.json 의 경로 리다이렉트·캐시 헤더를 옮긴 것.
 // 호스트 리다이렉트(www→apex)는 이 파일로 안 되고 Cloudflare 대시보드 Redirect Rule 몫이다.
 // html_handling:"none" 은 / 에서 index.html 을 못 찾는다 — 200 재작성으로 붙인다
-fs.writeFileSync(path.join(OUT,"_redirects"), "/ /index.html 200\n/preview /preview/ 301\n/preview/ /preview/index.html 200\n/review /review/ 301\n/review/ /review/index.html 200\n/lotto.html / 301\n/draw.html / 301\n/ladder.html / 301\n");
+fs.writeFileSync(path.join(OUT,"_redirects"), "/ /index.html 200\n/preview /preview/ 301\n/preview/ /preview/index.html 200\n/review /review/ 301\n/review/ /review/index.html 200\n/order /order/ 301\n/order/ /order/index.html 200\n/lotto.html / 301\n/draw.html / 301\n/ladder.html / 301\n");
 fs.writeFileSync(path.join(OUT,"404.html"), notFoundPage());
 fs.writeFileSync(path.join(OUT,"_headers"),
   "/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: SAMEORIGIN\n  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()\n" +
@@ -5427,6 +5427,7 @@ if (fs.existsSync(IMG_SRC)) {
 // 2027 맞춤 PDF 무료 맛보기 1쪽(2026-12-02, 원본 ciclo-reports/bosal-preview) → site/preview/. 문의 주소는 저장소에 두지 않고 여기서 넣는다
 fs.cpSync(path.join(DIR,"preview"), path.join(OUT,"preview"), { recursive: true });
 fs.cpSync(path.join(DIR,"review"), path.join(OUT,"review"), { recursive: true });   // 2027 PDF 구매 후기(2026-12-15, noindex·사이트맵 밖)
+fs.cpSync(path.join(DIR,"order"), path.join(OUT,"order"), { recursive: true });   // 2027 PDF 주문 정보(2026-12-16, 생년월일·시 필수, noindex·사이트맵 밖)
 { const f = path.join(OUT,"preview","index.html"); fs.writeFileSync(f, fs.readFileSync(f,"utf8").split("__CONTACT__").join(CONTACT_EMAIL)); }
 { // 음력 생일 입력(2026-10-28): 홈·SEO 위젯의 숫자 생일칸에 '음력 생일이에요' 체크 — lunar_in.js 를 붙인다
   fs.copyFileSync(path.join(__dirname, "lunar_in.js"), path.join(OUT, "lunar-in.js"));
