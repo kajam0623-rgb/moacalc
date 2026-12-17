@@ -3,13 +3,35 @@
 //   node tools/order.js all          전부
 //   node tools/order.js find <번호>  번호 하나
 //   node tools/order.js done <번호>  PDF 보낸 뒤: 이메일·생년월일 지우고 done
-const { execFileSync } = require("child_process");
+//   node tools/order.js send <번호> [--dry]  결제 확인 뒤: PDF 만들기 → 메일 보내기 → done (--dry 는 만들기까지만)
+const { execFileSync, spawnSync } = require("child_process"), path = require("path");
 const [cmd = "new", arg] = process.argv.slice(2);
 const run = q => { const args = ["wrangler@4", "d1", "execute", "dongnebosal-stats", "--remote", "--json", "--command", JSON.stringify(q)];
   try { return execFileSync("npx", args, { encoding: "utf8", shell: true, stdio: ["ignore", "pipe", "ignore"] }); } catch (e) { return e.stdout || ""; } };
 const sql = q => { const out = run(q), i = out.indexOf("["); if (i < 0) throw new Error("wrangler 결과를 못 읽었습니다"); return JSON.parse(out.slice(i))[0].results; };
 const code = () => { const c = (arg || "").toUpperCase(); if (!/^[A-Z2-9]{6}$/.test(c)) throw new Error("주문 번호가 이상합니다: " + arg); return c; };
-if (cmd === "done") {
+// 시진만 고른 주문: 그날·그 지역 시계로 그 시진 한가운데 시각을 찾는다(옛 표준시·서머타임 반영)
+const SJ = ["자시","축시","인시","묘시","진시","사시","오시","미시","신시","유시","술시","해시"];
+const sjTime = (p, region) => { const { compute } = require("./pdf2027/lib.js"), b = SJ.indexOf(p.sj), hit = [];
+  for (let m = 0; m < 1440; m += 5) { const t = String(m / 60 | 0).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
+    if (compute({ date: p.solar, time: t, g: p.g, region, name: "x" }).pillars[0].b === b) hit.push(t); else if (hit.length) break; }
+  return hit[hit.length >> 1]; };
+const region = p => /^(해외|모름)/.test(p.place) ? "unknown" : p.place;
+if (cmd === "send") {
+  const r = sql(`SELECT code, email, data, status FROM orders WHERE code = '${code()}'`)[0];
+  if (!r || !r.data) throw new Error("주문이 없거나 이미 지워졌습니다: " + code());
+  const dry = process.argv.includes("--dry"), pdfs = [], names = [];
+  for (const p of JSON.parse(r.data)) {
+    const time = p.time || (p.sj ? sjTime(p, region(p)) : "");
+    console.log(`${p.nm} ${p.solar} ${time || "시각 모름"}${p.sj ? " (" + p.sj + ")" : ""} ${p.g} ${p.place}`);
+    const a = ["pdf2027/make.js", "--name", p.nm, "--date", p.solar, "--g", p.g, "--region", region(p)]; if (time) a.push("--time", time);
+    if (spawnSync("node", a, { cwd: __dirname, stdio: "inherit" }).status !== 0) throw new Error(p.nm + " PDF 만들기 실패 — 메일 안 보냄");
+    pdfs.push(path.join(__dirname, "pdf2027/out", p.solar + "-" + p.nm.replace(/[^\w가-힣]/g, ""), "book.pdf")); names.push(p.nm);
+  }
+  const s = spawnSync("python", [path.join(__dirname, "pdf2027/send.py"), "--to", r.email, "--names", names.join("·"), ...(dry ? ["--dry"] : []), ...pdfs], { stdio: "inherit" });
+  if (s.status !== 0) throw new Error("메일 보내기 실패 — done 처리 안 함");
+  if (!dry) { sql(`UPDATE orders SET status = 'done', email = '', data = '' WHERE code = '${code()}'`); console.log(code(), "→ 보냄·done (개인정보 지움)"); }
+} else if (cmd === "done") {
   sql(`UPDATE orders SET status = 'done', email = '', data = '' WHERE code = '${code()}'`);
   console.log(code(), "→ done (개인정보 지움)");
 } else {
@@ -19,8 +41,9 @@ if (cmd === "done") {
   for (const r of rows) {
     console.log(`\n[${r.code}] ${r.day} ${r.status} ${r.product} <${r.email}>`);
     for (const p of r.data ? JSON.parse(r.data) : []) {
-      console.log(`  ${p.nm} ${p.cal === "lunar" ? `음력 ${p.date}${p.leap ? "(윤)" : ""} → 양력 ${p.solar}` : p.solar} ${p.time || "시각 모름"} ${p.g} ${p.place}`);
-      console.log(`  node tools/pdf2027/make.js --name ${p.nm} --date ${p.solar}${p.time ? " --time " + p.time : ""} --g ${p.g} --region ${/^(해외|모름)/.test(p.place) ? "unknown" : p.place}`);
+      const time = p.time || (p.sj ? sjTime(p, region(p)) : "");
+      console.log(`  ${p.nm} ${p.cal === "lunar" ? `음력 ${p.date}${p.leap ? "(윤)" : ""} → 양력 ${p.solar}` : p.solar} ${time || "시각 모름"}${p.sj ? " (" + p.sj + ")" : ""} ${p.g} ${p.place}`);
     }
+    if (r.data) console.log(`  결제 확인 뒤: node tools/order.js send ${r.code}`);
   }
 }

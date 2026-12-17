@@ -1,0 +1,49 @@
+# 2027 PDF 메일 보내기. 비밀번호는 저장소 밖 ~/.config/dnbs-mail.env 에 둔다:
+#   GMAIL_USER=보내는주소@gmail.com
+#   GMAIL_APP_PASSWORD=구글 앱 비밀번호 16자
+# python send.py --to 받는주소 --names "이강진" a.pdf [b.pdf ...]
+import argparse, os, smtplib, sys
+from email.message import EmailMessage
+from pathlib import Path
+
+env = Path.home() / ".config" / "dnbs-mail.env"
+if not env.exists():
+    sys.exit(f"메일 설정 없음: {env} 에 GMAIL_USER, GMAIL_APP_PASSWORD 를 적어 주세요.")
+cfg = dict(l.split("=", 1) for l in env.read_text(encoding="utf-8").splitlines() if "=" in l and not l.startswith("#"))
+user, pw = cfg.get("GMAIL_USER", "").strip(), cfg.get("GMAIL_APP_PASSWORD", "").replace(" ", "").strip()
+if not user or not pw:
+    sys.exit("GMAIL_USER 또는 GMAIL_APP_PASSWORD 가 비어 있어요.")
+
+a = argparse.ArgumentParser()
+a.add_argument("--to", required=True)
+a.add_argument("--names", required=True)
+a.add_argument("--dry", action="store_true")
+a.add_argument("pdfs", nargs="+")
+o = a.parse_args()
+
+m = EmailMessage()
+m["Subject"] = f"[동네보살] {o.names} 님의 2027 신년 책이 도착했어요"
+m["From"] = f"동네보살 <{user}>"
+m["To"] = o.to
+m.set_content(f"""안녕하세요, 동네보살입니다.
+
+주문하신 {o.names} 님의 2027 정미년 책을 PDF로 붙여 보내 드려요.
+첫 쪽 차례에서 3쪽 '한 장 요약'부터 보시면 한 해 흐름이 금방 잡혀요.
+15쪽에는 약속·계약·면접을 잡기 좋은 날 36일을 달마다 정리해 두었어요.
+
+책을 받아 보신 뒤 후기를 남겨 주시면 한 분 것을 더 만들어 드려요.
+https://dongnebosal.com/review/
+
+궁금한 점은 이 메일에 답장으로 보내 주세요.
+동네보살 드림
+""")
+for p in o.pdfs:
+    m.add_attachment(Path(p).read_bytes(), maintype="application", subtype="pdf", filename="2027-" + Path(p).parent.name.split("-", 3)[-1] + ".pdf")
+
+if o.dry:
+    print(f"(시험) {o.to} 로 보낼 메일: {m['Subject']} · 첨부 {len(o.pdfs)}개 · {sum(Path(p).stat().st_size for p in o.pdfs)//1024}KB")
+    sys.exit(0)
+with smtplib.SMTP_SSL("smtp.gmail.com", 465) as s:
+    s.login(user, pw)
+    s.send_message(m)
+print(f"보냄: {o.to} · 첨부 {len(o.pdfs)}개")

@@ -338,12 +338,12 @@ async function orderMake(req, env) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date < "1920-01-01" || date > "2026-12-31") return bad(who + "생년월일을 확인해 주세요.");
     const lunar = p.cal === "lunar";
     if (lunar && !/^\d{4}-\d{2}-\d{2}$/.test(solar)) return bad(who + "음력 날짜를 양력으로 바꾸지 못했어요. 날짜·윤달을 확인해 주세요.");
-    const unk = p.unk === true, time = clean(p.time, 5);
-    if (!unk && !/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) return bad(who + "태어난 시각을 적어 주세요. 모르시면 '몰라요'에 표시해 주세요.");
+    const unk = p.unk === true, time = clean(p.time, 5), sj = ["자시","축시","인시","묘시","진시","사시","오시","미시","신시","유시","술시","해시"].includes(p.sj) ? p.sj : "";
+    if (!unk && !sj && !/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) return bad(who + "태어난 시각을 적거나 시진을 골라 주세요. 모르시면 '모름'을 눌러 주세요.");
     if (p.g !== "m" && p.g !== "f") return bad(who + "성별을 골라 주세요.");
     const place = clean(p.place, 30);
     if (!place) return bad(who + "태어난 지역을 골라 주세요.");
-    people.push({ nm, cal: lunar ? "lunar" : "solar", leap: lunar && p.leap === true, date, solar: lunar ? solar : date, time: unk ? "" : time, g: p.g, place });
+    people.push({ nm, cal: lunar ? "lunar" : "solar", leap: lunar && p.leap === true, date, solar: lunar ? solar : date, time: unk || sj ? "" : time, sj: unk ? "" : sj, g: p.g, place });
   }
   const day = kstDay(), ip = req.headers.get("cf-connecting-ip") || "";
   const h = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`od|${day}|${ip}|${env.STATS_SALT || ""}`)))].slice(0, 8).map(x => x.toString(16).padStart(2, "0")).join("");

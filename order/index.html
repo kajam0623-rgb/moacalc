@@ -66,6 +66,10 @@ legend{font-weight:700;padding:0 6px}
 .radio{display:flex;gap:16px;flex-wrap:wrap}
 .lun{display:none;gap:8px}.lun.on{display:flex}
 .lun>*{flex:1}
+.sjs{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:6px;margin-top:8px}
+.sjb{font:inherit;font-size:13px;padding:7px 4px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);cursor:pointer;line-height:1.3}
+.sjb small{display:block;font-size:11px;color:var(--ink-mute)}
+.sjb[aria-pressed=true]{border-color:var(--gold);background:#fbf3e2;font-weight:700}
 .cv{font-size:13px;color:var(--gold);margin-top:4px;min-height:1em}
 .agree{font-weight:400;font-size:13px;color:var(--ink-soft);margin-top:18px}
 .hp{position:absolute;left:-9999px}
@@ -168,6 +172,7 @@ footer{margin-top:44px;padding-top:16px;border-top:1px solid var(--line);font-si
 <script>
 (function(){
   var MAX = { first: 1, one: 1, couple: 2, family: 4 }, MIN = { first: 1, one: 1, couple: 2, family: 2 };
+  var SJ = [["모름",""],["자시","23:30~01:30"],["축시","01:30~03:30"],["인시","03:30~05:30"],["묘시","05:30~07:30"],["진시","07:30~09:30"],["사시","09:30~11:30"],["오시","11:30~13:30"],["미시","13:30~15:30"],["신시","15:30~17:30"],["유시","17:30~19:30"],["술시","19:30~21:30"],["해시","21:30~23:30"]];
   var REG = ["서울","부산","대구","인천","광주","대전","울산","세종","경기","강원","충북","충남","전북","전남","경북","경남","제주","해외","모름"];
   var box = document.getElementById("people"), add = document.getElementById("add"), f = document.getElementById("f");
   var msg = document.getElementById("msg"), go = document.getElementById("go");
@@ -185,7 +190,8 @@ footer{margin-top:44px;padding-top:16px;border-top:1px solid var(--line);font-si
       '<div class="lun"><div><label>음력 연도</label><input class="ly" type="number" min="1920" max="2026" placeholder="1990" inputmode="numeric"></div><div><label>월</label><select class="lm">' + mo + '</select></div><div><label>일</label><select class="ld">' + dd + '</select></div></div>' +
       '<div class="lunx" style="display:none"><label class="chk"><input type="checkbox" class="ll"> 윤달</label><p class="note" style="margin-top:2px">윤달에 태어나셨으면 체크해 주세요. 모르시면 비워 두셔도 됩니다.</p></div><div class="cv"></div>' +
       '<label for="' + k + 't">태어난 시각</label><input id="' + k + 't" class="tm" type="time">' +
-      '<label class="chk" style="margin-top:6px"><input type="checkbox" class="unk"> 태어난 시각을 몰라요 (시주를 빼고 만들어요)</label>' +
+      '<p class="note" style="margin-top:8px">정확한 시각을 모르시면 아래에서 대략 골라 주세요.</p><div class="sjs">' + SJ.map(function(x){ return '<button type="button" class="sjb" aria-pressed="false" data-v="' + x[0] + '">' + x[0] + (x[1] ? '<small>' + x[1] + '</small>' : '') + '</button>'; }).join("") + '</div>' +
+      '<p class="note">태어난 시각은 사주 네 기둥 가운데 <b>시주</b>를 정해요. 시주는 <b>말년과 자녀 자리</b>를 보는 칸이라, \'모름\'으로 하시면 이 부분은 빼고 나머지 여섯 글자로 만들어요. 시진만 골라 주셔도 그 시진으로 시주를 세워요.</p>' +
       '<label>성별</label><div class="radio"><label><input type="radio" name="' + k + 'g" value="f"> 여자</label><label><input type="radio" name="' + k + 'g" value="m"> 남자</label></div>' +
       '<label for="' + k + 'r">태어난 지역</label><select id="' + k + 'r" class="rg"><option value="">고르세요</option>' + REG.map(function(r){ return '<option>' + r + '</option>'; }).join("") + '</select>' +
       '<input class="abroad" type="text" maxlength="24" placeholder="나라와 도시 (예: 미국 LA)" style="display:none;margin-top:8px">' +
@@ -207,7 +213,9 @@ footer{margin-top:44px;padding-top:16px;border-top:1px solid var(--line);font-si
       d.dataset.solar = v; cv.textContent = "양력으로는 " + s.year + "년 " + s.month + "월 " + s.day + "일이에요.";
     }
     q(".rg").addEventListener("change", function(){ q(".abroad").style.display = this.value === "해외" ? "" : "none"; });
-    q(".unk").addEventListener("change", function(){ q(".tm").disabled = this.checked; if (this.checked) q(".tm").value = ""; });
+    function pickSj(v){ d.dataset.sj = v; d.querySelectorAll(".sjb").forEach(function(b){ b.setAttribute("aria-pressed", b.dataset.v === v ? "true" : "false"); }); }
+    d.querySelectorAll(".sjb").forEach(function(b){ b.addEventListener("click", function(){ var v = d.dataset.sj === b.dataset.v ? "" : b.dataset.v; pickSj(v); if (v) q(".tm").value = ""; }); });
+    q(".tm").addEventListener("input", function(){ if (this.value) pickSj(""); });
     var del = q(".del"); if (del) del.addEventListener("click", function(){ d.remove(); relabel(); });
     return d;
   }
@@ -253,7 +261,7 @@ footer{margin-top:44px;padding-top:16px;border-top:1px solid var(--line);font-si
       var q = function(c){ return d.querySelector(c); };
       var cal = d.querySelector('input[type=radio][value=lunar]').checked ? "lunar" : "solar";
       var g = d.querySelector('input[type=radio][value=f]').checked ? "f" : d.querySelector('input[type=radio][value=m]').checked ? "m" : "";
-      var p = { nm: q(".nm").value.trim(), cal: cal, unk: q(".unk").checked, time: q(".tm").value, g: g, place: q(".rg").value === "해외" ? (q(".abroad").value.trim() ? "해외 " + q(".abroad").value.trim() : "") : q(".rg").value };
+      var p = { nm: q(".nm").value.trim(), cal: cal, unk: d.dataset.sj === "모름", sj: d.dataset.sj && d.dataset.sj !== "모름" ? d.dataset.sj : "", time: q(".tm").value, g: g, place: q(".rg").value === "해외" ? (q(".abroad").value.trim() ? "해외 " + q(".abroad").value.trim() : "") : q(".rg").value };
       if (cal === "lunar") {
         var y = q(".ly").value;
         p.date = y && q(".lm").value && q(".ld").value ? y + "-" + String(q(".lm").value).padStart(2, "0") + "-" + String(q(".ld").value).padStart(2, "0") : "";
@@ -262,7 +270,7 @@ footer{margin-top:44px;padding-top:16px;border-top:1px solid var(--line);font-si
       if (!p.nm) err = who + "표지에 넣을 이름을 적어 주세요.";
       else if (!p.date) err = who + "생년월일을 적어 주세요.";
       else if (cal === "lunar" && !p.solar) err = who + "음력 날짜를 확인해 주세요.";
-      else if (!p.unk && !p.time) err = who + "태어난 시각을 적어 주세요. 모르시면 '몰라요'에 표시해 주세요.";
+      else if (!p.unk && !p.time && !p.sj) err = who + "태어난 시각을 적거나 시진을 골라 주세요. 모르시면 '모름'을 눌러 주세요.";
       else if (!p.g) err = who + "성별을 골라 주세요.";
       else if (!p.place) err = who + (q(".rg").value === "해외" ? "태어난 나라와 도시를 적어 주세요." : "태어난 지역을 골라 주세요.");
       out.push(p);
