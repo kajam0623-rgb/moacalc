@@ -28,11 +28,16 @@ https://dongnebosal.com/review/
 궁금한 점은 이 메일에 답장으로 보내 주세요.
 동네보살 드림
 """)
+def small(p):  # 그림을 150dpi·JPEG 75로 다시 담아 보통 절반 아래로(5.5MB→2.4MB)
+    import fitz
+    d = fitz.open(p); d.rewrite_images(dpi_threshold=160, dpi_target=150, quality=75)
+    return d.tobytes(garbage=4, deflate=True, clean=True)
+
 for p in o.pdfs:
-    m.add_attachment(Path(p).read_bytes(), maintype="application", subtype="pdf", filename="2027-" + Path(p).parent.name.split("-", 3)[-1] + ".pdf")
+    m.add_attachment(small(p), maintype="application", subtype="pdf", filename="2027-" + Path(p).parent.name.split("-", 3)[-1] + ".pdf")
 
 if o.dry:
-    print(f"(시험) {o.to} 로 보낼 메일: {m['Subject']} · 첨부 {len(o.pdfs)}개 · {sum(Path(p).stat().st_size for p in o.pdfs)//1024}KB")
+    print(f"(시험) {o.to} 로 보낼 메일: {m['Subject']} · 첨부 {len(o.pdfs)}개 · {sum(len(a.get_content()) for a in m.iter_attachments())//1024}KB")
     sys.exit(0)
 env = Path.home() / ".config" / "dnbs-mail.env"
 if not env.exists():
