@@ -6,14 +6,6 @@ import argparse, os, smtplib, sys
 from email.message import EmailMessage
 from pathlib import Path
 
-env = Path.home() / ".config" / "dnbs-mail.env"
-if not env.exists():
-    sys.exit(f"메일 설정 없음: {env} 에 GMAIL_USER, GMAIL_APP_PASSWORD 를 적어 주세요.")
-cfg = dict(l.split("=", 1) for l in env.read_text(encoding="utf-8").splitlines() if "=" in l and not l.startswith("#"))
-user, pw = cfg.get("GMAIL_USER", "").strip(), cfg.get("GMAIL_APP_PASSWORD", "").replace(" ", "").strip()
-if not user or not pw:
-    sys.exit("GMAIL_USER 또는 GMAIL_APP_PASSWORD 가 비어 있어요.")
-
 a = argparse.ArgumentParser()
 a.add_argument("--to", required=True)
 a.add_argument("--names", required=True)
@@ -23,7 +15,6 @@ o = a.parse_args()
 
 m = EmailMessage()
 m["Subject"] = f"[동네보살] {o.names} 님의 2027 신년 책이 도착했어요"
-m["From"] = f"동네보살 <{user}>"
 m["To"] = o.to
 m.set_content(f"""안녕하세요, 동네보살입니다.
 
@@ -43,6 +34,15 @@ for p in o.pdfs:
 if o.dry:
     print(f"(시험) {o.to} 로 보낼 메일: {m['Subject']} · 첨부 {len(o.pdfs)}개 · {sum(Path(p).stat().st_size for p in o.pdfs)//1024}KB")
     sys.exit(0)
+env = Path.home() / ".config" / "dnbs-mail.env"
+if not env.exists():
+    sys.exit(f"메일 설정 없음: {env} 에 GMAIL_USER, GMAIL_APP_PASSWORD 를 적어 주세요.")
+cfg = dict(l.split("=", 1) for l in env.read_text(encoding="utf-8").splitlines() if "=" in l and not l.startswith("#"))
+user, pw = cfg.get("GMAIL_USER", "").strip(), cfg.get("GMAIL_APP_PASSWORD", "").replace(" ", "").strip()
+if not user or not pw:
+    sys.exit("GMAIL_USER 또는 GMAIL_APP_PASSWORD 가 비어 있어요.")
+
+m["From"] = f"동네보살 <{user}>"
 with smtplib.SMTP_SSL("smtp.gmail.com", 465) as s:
     s.login(user, pw)
     s.send_message(m)
