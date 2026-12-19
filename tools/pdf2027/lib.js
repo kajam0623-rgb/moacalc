@@ -53,14 +53,14 @@ function compute(inp) {
     const tS = tg(m.s), tB = tgb(m.b), eS = EL[E.SJ_ES[m.s]], eB = EL[E.SJ_EB[m.b]], R = relList(m.b), hap = R.filter(r => r.r !== "충").length + (stemHapDay(m.s) ? 1 : 0);
     const ilCh = R.some(r => r.col === "일" && r.r === "충"), otherCh = R.filter(r => r.col !== "일" && r.r === "충").length, gm = gong.includes(m.b);
     const ilHap = R.some(r => r.col === "일" && r.r !== "충") || stemHapDay(m.s);
-    const score = 2 * (eS === yong) + 2 * (eB === yong) + (eS === yong2) + (eB === yong2) + hap - 2 * ilCh - otherCh - gm - (tS === "겁재");
+    const score = 2 * (eS === yong) + 2 * (eB === yong) + (eS === yong2) + (eB === yong2) + hap - 2 * ilCh - otherCh - gm - (tS === "겁재"), rest = ilCh || score <= -1; // 쉬어 갈 달은 큰돈·계약을 권하지 않는다(3쪽 요약과 같은 말)
     const n = set => [tS, tB].filter(x => set.includes(x)).length, lv = c => c >= 2 ? "◎" : c === 1 ? "○" : "△";
     const mk = {
-      계약: ilCh ? "미룸" : lv(n(["정인", "편인", "정재", "편재", "정관"])),
+      계약: ilCh ? "미룸" : rest ? "△" : lv(n(["정인", "편인", "정재", "편재", "정관"])),
       이사: ilCh ? "미룸" : ilHap ? "◎" : otherCh ? "△" : "○",
       공부: lv(n(["정인", "편인", "정관"])),
       만남: ilCh ? "미룸" : lv(n(loveTg) + (ilHap ? 1 : 0)),
-      지출: (tS === "겁재" || tB === "겁재" || gm) ? "미룸" : lv(n(["정재", "편재"])),
+      지출: (rest || tS === "겁재" || tB === "겁재" || gm) ? "미룸" : lv(n(["정재", "편재"])),
       검진: (ilCh || otherCh) ? "△" : lv((eS === yong) + (eB === yong) + (eS === yong2 || eB === yong2 ? 1 : 0)),
     };
     months.push({ mon: MON[i], termName: null, start: E.sjKst(jd), startMd: (t.getUTCMonth() + 1) + "/" + t.getUTCDate(), startHm: String(t.getUTCHours()).padStart(2, "0") + ":" + String(t.getUTCMinutes()).padStart(2, "0"), startY: t.getUTCFullYear(),

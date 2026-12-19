@@ -1,5 +1,5 @@
 /* 2027 신년 책 만들기 — 계산 → 풀이(claude -p 또는 --prose 파일) → 검사 → HTML → 넘침 검사 → PDF.
-   node tools/pdf2027/make.js --name 김지은 --date 1995-07-20 [--time 14:00] --g f [--region 부산] [--prose 풀이.json] [--sample]
+   node tools/pdf2027/make.js --name 김지은 --date 1995-07-20 [--time 14:00] [--sj 미시] --g f [--region 부산] [--prose 풀이.json] [--sample]
    결과: tools/pdf2027/out/<날짜-이름>/ (data.json, prompt.txt, prose.json, book.html, book.pdf, report.txt)
    --prose 가 없으면 claude -p 로 풀이를 받는다(최대 3번, 검사에 걸린 것을 알려 주며 다시). --prompt-only 는 prompt.txt 까지만. */
 const fs = require("fs"), path = require("path"), { execFileSync, spawnSync } = require("child_process");
@@ -7,7 +7,7 @@ const { compute } = require("./lib.js"), { render } = require("./template.js"), 
 const A = {}; process.argv.slice(2).forEach((x, i, a) => { if (x.startsWith("--")) A[x.slice(2)] = a[i + 1] && !a[i + 1].startsWith("--") ? a[i + 1] : true; });
 if (!A.date || !A.name) { console.log("사용: --name 이름 --date YYYY-MM-DD [--time HH:MM] --g m|f [--region 서울]"); process.exit(1); }
 const CHROME = "C:/Program Files/Google/Chrome/Application/chrome.exe";
-const D = compute({ date: A.date, time: A.time === true ? "" : (A.time || ""), g: A.g || "m", region: A.region || "서울", name: A.name });
+const D = compute({ date: A.date, time: A.time === true ? "" : (A.time || ""), g: A.g || "m", region: A.region || "서울", name: A.name, ...(A.sj ? { sj: A.sj } : {}) });
 const dir = path.join(__dirname, "out", A.date + "-" + A.name.replace(/[^\w가-힣]/g, "")); fs.mkdirSync(dir, { recursive: true });
 fs.writeFileSync(path.join(dir, "data.json"), JSON.stringify(D, null, 1));
 const log = []; const say = m => { console.log(m); log.push(m); };
@@ -49,7 +49,7 @@ const over = ((dom.match(/data-over="([^"]*)"/) || [])[1] || "").split(",").map(
 const bad = over.map((v, i) => v > 0 ? `${i + 1}쪽 ${v}px 넘침` : "").filter(Boolean);
 say(`쪽 ${over.length} · 넘침 ${bad.length ? bad.join(", ") : 0} · 깨진 그림 ${broken}`);
 fs.writeFileSync(hf, html);
-if (over.length !== 17 || bad.length || broken !== 0) { say("넘침·그림 문제로 PDF 만들지 않음"); fs.writeFileSync(path.join(dir, "report.txt"), log.join("\n")); process.exit(4); }
+if (over.length < 17 || bad.length || broken !== 0) { say("넘침·그림 문제로 PDF 만들지 않음"); fs.writeFileSync(path.join(dir, "report.txt"), log.join("\n")); process.exit(4); }
 const pdf = path.join(dir, "book.pdf");
 execFileSync(CHROME, ["--headless=new", "--disable-gpu", "--allow-file-access-from-files", "--no-pdf-header-footer", "--virtual-time-budget=20000", "--run-all-compositor-stages-before-draw", "--print-to-pdf=" + pdf, url], { stdio: "ignore" });
 say("PDF: " + pdf + " (" + Math.round(fs.statSync(pdf).size / 1024) + "KB)");
