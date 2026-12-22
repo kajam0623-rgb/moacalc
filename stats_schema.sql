@@ -13,3 +13,5 @@ CREATE TABLE IF NOT EXISTS errors (day TEXT NOT NULL, path TEXT NOT NULL, msg TE
 -- 주문 대조와 추가 1권 발송에만 쓰고 60일 뒤 지운다. status: new(확인 전) → ok(공개) / hide(비공개). h 는 하루 3건 제한용 일방향 값
 CREATE TABLE IF NOT EXISTS reviews (id TEXT PRIMARY KEY, day TEXT NOT NULL, stars INTEGER NOT NULL, body TEXT NOT NULL, name TEXT NOT NULL, email TEXT NOT NULL, extra TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'new', h TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS orders (code TEXT PRIMARY KEY, day TEXT NOT NULL, product TEXT NOT NULL, email TEXT NOT NULL, data TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'new', h TEXT NOT NULL);
+-- 2027 책 웹 판(2026-12-22): /book/<id> 로 연다. id 는 추측할 수 없는 22자, gz 는 HTML 을 gzip+base64 한 글, until 이 지나면 매일 새벽 지운다
+CREATE TABLE IF NOT EXISTS books (id TEXT PRIMARY KEY, gz TEXT NOT NULL, until TEXT NOT NULL);

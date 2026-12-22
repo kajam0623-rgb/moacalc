@@ -3,8 +3,10 @@
 //   node tools/order.js all          전부
 //   node tools/order.js find <번호>  번호 하나
 //   node tools/order.js done <번호>  PDF 보낸 뒤: 이메일·생년월일 지우고 done
-//   node tools/order.js send <번호> [--dry]  결제 확인 뒤: PDF 만들기 → 메일 보내기 → done (--dry 는 만들기까지만)
-const { execFileSync, spawnSync } = require("child_process"), path = require("path");
+//   node tools/order.js send <번호> [--dry]  결제 확인 뒤: 책 만들기 → 주소 올리기 → 메일 보내기 → done (--dry 는 만들기까지만)
+//   node tools/order.js link <번호>  책 만들기 → 주소만 찍기(카톡·문자로 직접 보낼 때. 보낸 뒤 done)
+//   이미 만든 책이 있으면 그 글(prose.json)을 그대로 쓴다. 새로 쓰려면 out 폴더의 prose.json 을 지운다
+const { execFileSync, spawnSync } = require("child_process"), path = require("path"), fs = require("fs");
 const [cmd = "new", arg] = process.argv.slice(2);
 const run = q => { const args = ["wrangler@4", "d1", "execute", "dongnebosal-stats", "--remote", "--json", "--command", JSON.stringify(q)];
   try { return execFileSync("npx", args, { encoding: "utf8", shell: true, stdio: ["ignore", "pipe", "ignore"] }); } catch (e) { return e.stdout || ""; } };
@@ -17,18 +19,21 @@ const sjTime = (p, region) => { const { compute } = require("./pdf2027/lib.js"),
     if (compute({ date: p.solar, time: t, g: p.g, region, name: "x" }).pillars[0].b === b) hit.push(t); else if (hit.length) break; }
   return hit[hit.length >> 1]; };
 const region = p => /^(해외|모름)/.test(p.place) ? "unknown" : p.place;
-if (cmd === "send") {
+if (cmd === "send" || cmd === "link") {
   const r = sql(`SELECT code, email, data, status FROM orders WHERE code = '${code()}'`)[0];
   if (!r || !r.data) throw new Error("주문이 없거나 이미 지워졌습니다: " + code());
-  const dry = process.argv.includes("--dry"), pdfs = [], names = [];
+  const dry = process.argv.includes("--dry"), pdfs = [], names = [], links = [];
   for (const p of JSON.parse(r.data)) {
     const time = p.time || (p.sj ? sjTime(p, region(p)) : "");
     console.log(`${p.nm} ${p.solar} ${time || "시각 모름"}${p.sj ? " (" + p.sj + ")" : ""} ${p.g} ${p.place}`);
     const a = ["pdf2027/make.js", "--name", p.nm, "--date", p.solar, "--g", p.g, "--region", region(p)]; if (time) a.push("--time", time); if (p.sj) a.push("--sj", p.sj); if (p.cal === "lunar") a.push("--lunar", p.date + (p.leap ? "윤" : ""));
+    const dir = path.join(__dirname, "pdf2027/out", p.solar + "-" + p.nm.replace(/[^\w가-힣]/g, "")), pf = path.join(dir, "prose.json"); if (fs.existsSync(pf)) a.push("--prose", pf);
     if (spawnSync("node", a, { cwd: __dirname, stdio: "inherit" }).status !== 0) throw new Error(p.nm + " PDF 만들기 실패 — 메일 안 보냄");
-    const dir = path.join(__dirname, "pdf2027/out", p.solar + "-" + p.nm.replace(/[^\w가-힣]/g, "")); pdfs.push(path.join(dir, "book-phone.pdf"), path.join(dir, "book.pdf")); names.push(p.nm);
+    pdfs.push(path.join(dir, "book.pdf")); names.push(p.nm);
+    const url = dry ? "https://dongnebosal.com/book/(시험이라 안 올림)" : require("./pdf2027/publish.js").publish(dir); links.push("--link", `${p.nm} 님 책: ${url}`); console.log(url);
   }
-  const s = spawnSync("python", [path.join(__dirname, "pdf2027/send.py"), "--to", r.email, "--names", names.join("·"), ...(dry ? ["--dry"] : []), ...pdfs], { stdio: "inherit" });
+  if (cmd === "link") process.exit(0);
+  const s = spawnSync("python", [path.join(__dirname, "pdf2027/send.py"), "--to", r.email, "--names", names.join("·"), ...links, ...(dry ? ["--dry"] : []), ...pdfs], { stdio: "inherit" });
   if (s.status !== 0) throw new Error("메일 보내기 실패 — done 처리 안 함");
   if (!dry) { sql(`UPDATE orders SET status = 'done', email = '', data = '' WHERE code = '${code()}'`); console.log(code(), "→ 보냄·done (개인정보 지움)"); }
 } else if (cmd === "done") {

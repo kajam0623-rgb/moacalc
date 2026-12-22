@@ -4,6 +4,7 @@
    GET  /api/seats  리틀리 판매 쪽에 박힌 선착순 상품 남은 수량(5분 캐시) — /order/ 가 보여 준다
    POST /api/order  2027 PDF 주문 정보(생년월일·시 필수) 받고 주문 번호 돌려주기 — 30일 뒤 지움
    POST /api/review  2027 PDF 구매 후기 받기(확인 전 'new'), GET /api/review  공개된 후기 목록
+   GET  /book/<열쇠>  2027 책 웹 판. 열쇠(22자)를 아는 사람만 열고, 검색에 안 잡히며, 기한이 지나면 지운다(올리기: tools/pdf2027/publish.js)
    GET  /admin    대시보드. ADMIN_PASS 비밀값이 없으면 404, 있으면 Basic 인증
    GET  /gunghap.html  ?i= 초대 링크만 미리보기 제목·설명을 '누가 궁합 보자고 보냈다'로 바꾼다(없으면 정적 자산 그대로)
    GET  /namematch.html  ?a=&b= 가 붙은 공유·초대 링크만 미리보기 제목·설명을 결과로 바꿔 돌려준다(없으면 정적 자산 그대로)
@@ -26,6 +27,7 @@ export default {
     if (pathname === "/api/seats") return seats(req);
     if (pathname === "/api/order") return req.method === "POST" ? orderMake(req, env) : new Response(null, { status: 405 });
     if (pathname === "/api/review") return req.method === "POST" ? reviewMake(req, env) : req.method === "GET" ? reviewList(env) : new Response(null, { status: 405 });
+    if (pathname.startsWith("/book/")) return book(env, pathname.slice(6));
     if (pathname === "/admin") return admin(req, env);
     if (pathname === "/namematch.html") return namematch(req, env);
     if (pathname === "/gunghap.html") return gunghapInvite(req, env);
@@ -55,9 +57,19 @@ export default {
     try { await env.DB.prepare("DELETE FROM errors WHERE day < ?").bind(kstDay(30)).run(); } catch {}
     try { await env.DB.prepare("UPDATE orders SET email = '', data = '' WHERE day < ? AND email != ''").bind(kstDay(30)).run(); } catch {}
     try { await env.DB.prepare("UPDATE reviews SET email = '', extra = '' WHERE day < ? AND email != ''").bind(kstDay(60)).run(); } catch {}
+    try { await env.DB.prepare("DELETE FROM books WHERE until < ?").bind(kstDay()).run(); } catch {}
     try { await indexNowDaily(env); } catch {}
   },
 };
+
+// 2027 책 웹 판. 이름·생년월일이 들어 있어 열쇠를 모르면 못 열고, 검색·중간 저장·주소 흘림을 막는다. gz 는 HTML 을 gzip+base64 한 글
+async function book(env, id) {
+  const H = { "content-type": "text/html; charset=utf-8", "x-robots-tag": "noindex, nofollow, noarchive", "cache-control": "private, no-store", "referrer-policy": "no-referrer" };
+  let row = null;
+  if (/^[A-Za-z0-9_-]{22}$/.test(id)) try { row = await env.DB.prepare("SELECT gz FROM books WHERE id = ? AND until >= ?").bind(id, kstDay()).first(); } catch {}
+  if (!row) return new Response('<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>동네보살</title><body style="font:18px/1.7 sans-serif;padding:2rem"><p>책을 찾지 못했어요. 주소가 끝까지 들어갔는지 확인해 주세요.</p><p>보관 기한이 지난 책일 수도 있어요. 주문하실 때 받은 연락처로 말씀해 주시면 도와 드릴게요.</p>', { status: 404, headers: H });
+  return new Response(new Blob([Uint8Array.from(atob(row.gz), c => c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream("gzip")), { headers: H });
+}
 
 // 이름궁합 공유·초대 링크: 카톡 같은 앱은 링크를 열어 og:title·description 을 읽어 미리보기 카드를 만든다(스크립트는 돌리지 않는다).
 // 그래서 서버에서 제목·설명만 결과로 바꾼다. 화면의 계산은 브라우저가 한다. 이름은 읽기만 하고 저장하지 않는다.

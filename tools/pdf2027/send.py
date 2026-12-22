@@ -9,10 +9,12 @@ from pathlib import Path
 a = argparse.ArgumentParser()
 a.add_argument("--to", required=True)
 a.add_argument("--names", required=True)
+a.add_argument("--link", action="append", default=[], help="이름 님 책: 주소")
 a.add_argument("--dry", action="store_true")
 a.add_argument("--fixed", action="store_true", help="고친 책을 사과와 함께 다시 보낼 때")
 a.add_argument("pdfs", nargs="+")
 o = a.parse_args()
+LINKS = "\n".join(o.link)
 
 m = EmailMessage()
 m["Subject"] = f"[동네보살] {o.names} 님의 2027 신년 책이 도착했어요"
@@ -20,11 +22,14 @@ m["To"] = o.to
 m.set_content(f"""안녕하세요, 동네보살입니다.
 {o.names} 님, 주문해 주셔서 고맙습니다.
 
-2027 정미년 책을 PDF로 붙여 보내 드려요.
-휴대폰으로 보실 때는 글씨가 큰 '휴대폰용'을, 종이로 뽑으실 때는 '인쇄용'을 열어 주세요. 내용은 같아요.
+2027 정미년 책이 나왔어요. 아래 주소를 누르면 휴대폰에서 바로 보실 수 있어요.
+{LINKS}
+
+글자가 작으면 오른쪽 위 '글자 크기'를 눌러 주세요. 종이로 뽑으실 때는 붙여 드린 PDF를 쓰시면 돼요. 내용은 같아요.
+주소를 아는 사람은 누구나 책을 볼 수 있으니 가족에게만 나눠 주세요. 2028년 2월 말까지 열려 있고, 먼저 지우고 싶으시면 답장만 주세요.
 앞쪽 '한 장 요약'부터 보시면 한 해 흐름이 금방 잡혀요.
 뒤쪽 '달마다 고르면 좋은 날'에는 약속·계약·면접 잡기 좋은 날 36일을 달마다 골라 두었어요.
-휴대폰에 저장해 두시고 중요한 날 정할 때 한 번씩 꺼내 보세요.
+이 메일을 보관해 두시고 중요한 날 정할 때 한 번씩 꺼내 보세요.
 
 읽어 보시고 한 줄이라도 후기를 남겨 주시면 정말 큰 힘이 돼요.
 후기를 남겨 주신 분께는 가족이나 친구 한 분 책을 더 만들어 드려요.
@@ -62,9 +67,12 @@ def small(p):  # 그림을 150dpi·JPEG 75로 다시 담아 보통 절반 아래
     return d.tobytes(garbage=4, deflate=True, clean=True)
 
 for p in o.pdfs:
-    m.add_attachment(small(p), maintype="application", subtype="pdf", filename="2027-" + Path(p).parent.name.split("-", 3)[-1] + ("-휴대폰용" if "phone" in p else "-인쇄용") + ".pdf")
+    m.add_attachment(small(p), maintype="application", subtype="pdf", filename="2027-" + Path(p).parent.name.split("-", 3)[-1] + "-인쇄용" + ".pdf")
 
+if not o.link and not o.fixed:
+    sys.exit("책 주소(--link)가 없어요.")
 if o.dry:
+    print(m.get_body().get_content())
     print(f"(시험) {o.to} 로 보낼 메일: {m['Subject']} · 첨부 {len(o.pdfs)}개 · {sum(len(a.get_content()) for a in m.iter_attachments())//1024}KB")
     sys.exit(0)
 env = Path.home() / ".config" / "dnbs-mail.env"
