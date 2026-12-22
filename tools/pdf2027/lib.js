@@ -9,6 +9,8 @@ const LUCK = { 목: { color: "초록, 청록", dir: "동쪽", num: "3과 8", sea
   토: { color: "노랑, 황토, 베이지", dir: "집의 가운데", num: "5와 10", season: "환절기", months: "계절이 바뀌는 달" }, 금: { color: "흰색, 은색", dir: "서쪽", num: "4와 9", season: "가을", months: "8·9월" },
   수: { color: "검정, 남색", dir: "북쪽", num: "1과 6", season: "겨울", months: "11·12월" } };
 const MON = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 1];
+// 2027~2028년 1월 공휴일(대체공휴일 포함) — 좋은 날 고를 때만 쓴다
+const HOLI = ["2027-02-06", "2027-02-07", "2027-02-08", "2027-02-09", "2027-03-01", "2027-05-01", "2027-05-03", "2027-05-05", "2027-05-13", "2027-06-06", "2027-07-17", "2027-07-19", "2027-08-15", "2027-08-16", "2027-09-14", "2027-09-15", "2027-09-16", "2027-10-03", "2027-10-04", "2027-10-09", "2027-10-11", "2027-12-25", "2027-12-27", "2028-01-01"];
 const kstDate = jd => new Date(Math.round((jd - 2440587.5) * 86400000) + 9 * 3600000);
 const ymd = t => t.getUTCFullYear() + "-" + String(t.getUTCMonth() + 1).padStart(2, "0") + "-" + String(t.getUTCDate()).padStart(2, "0");
 
@@ -68,9 +70,28 @@ function compute(inp) {
   }
   const TERMS = ["입춘", "경칩", "청명", "입하", "망종", "소서", "입추", "백로", "한로", "입동", "대설", "소한"];
   months.forEach((m, i) => { m.termName = TERMS[i]; delete m._end; });
-  // 좋은 날 — 엔진 sjGoodDays(사이트 결과 화면과 같은 함수)
-  const GD = E.sjGoodDays(ds, db, st.yong, gong, 2027);
-  months.forEach((m, i) => { m.goodDays = GD[i]; delete m._jd; });
+  // 좋은 날 — 점수는 오늘의 운세(tfScore)와 같고, 한 달 세 날의 쓰임이 되도록 겹치지 않게 고른다. 한 해에 많이 나온 쓰임은 조금씩 뒤로 미룬다.
+  // 2월만은 사이트 무료 결과(hub.html gdCard)가 "PDF와 같은 날"로 먼저 보여 준 sjGoodDays 날짜를 그대로 쓴다
+  const seen = {}, day = t => new Date(t).toISOString().slice(0, 10), OFF = new Set(HOLI);
+  const USE = { "문서·공부·부탁": "문서·부탁", "사람·발표·만남": "사람·만남", "일·평가": "일·역할", "발표·표현": "솜씨·표현" };
+  months.forEach((m, i) => {
+    if (!i) { m.goodDays = E.sjGoodDays(ds, db, st.yong, gong, 2027)[0].map(x => ({ ...x, use: USE[x.use] || x.use })); m.goodDays.forEach(x => { seen[x.use] = (seen[x.use] || 0) + 1; }); delete m._jd; return; }
+    const a = Date.parse(day(kstDate(m._jd).getTime())) + 864e5, z = Date.parse(day(kstDate(E.sjTermJd(i >= 10 ? 2028 : 2027, (345 + 30 * i) % 360)).getTime())), c = [];
+    for (let t = a; t < z; t += 864e5) {
+      const dd = new Date(t), w = dd.getUTCDay(), td = E.sjPillars(dd.getUTCFullYear(), dd.getUTCMonth() + 1, dd.getUTCDate(), null, 0, false);
+      if (Math.abs(db - td.d.b) === 6 || gong.includes(td.d.b)) continue;
+      const r = E.tfScore(ds, db, st.yong, td), t10 = tg(td.d.s), use = r.art === "육합" ? "관계·약속" : r.art === "삼합" ? "사람·만남" : { 인성: "문서·부탁", 재성: "돈·정산", 관성: "일·역할", 식상: "솜씨·표현", 비겁: "함께하는 일" }[GM[t10]];
+      if (r.score < 75 || (use === "돈·정산" && m.mk.지출 === "미룸") || (/문서|정산|역할/.test(use) && (w % 6 === 0 || OFF.has(day(t))))) continue; // 관공서·은행 쉬는 날에는 서류·돈·일을 두지 않는다
+      c.push({ t, md: (dd.getUTCMonth() + 1) + "/" + dd.getUTCDate(), w: "일월화수목금토"[w], ko: S[td.d.s] + B[td.d.b], tg: t10, sc: r.score, use });
+    }
+    const got = [];
+    while (got.length < 3) {
+      const v = x => x.sc - 2 * (seen[x.use] || 0), free = c.filter(x => !got.some(g => g.use === x.use || Math.abs(g.t - x.t) < 3 * 864e5)), rest = free.length ? free : c.filter(x => !got.includes(x));
+      if (!rest.length) break;
+      const b = rest.sort((x, y) => v(y) - v(x) || x.t - y.t)[0]; got.push(b); seen[b.use] = (seen[b.use] || 0) + 1;
+    }
+    m.goodDays = got.sort((x, y) => x.t - y.t).map(({ t, ...x }) => x); delete m._jd;
+  });
   const byScore = months.slice().sort((a, b) => b.score - a.score || MON.indexOf(a.mon) - MON.indexOf(b.mon));
   const pick = {
     best: byScore.filter(m => m.score >= 2 && !m.ilCh).slice(0, 3).map(m => m.mon),

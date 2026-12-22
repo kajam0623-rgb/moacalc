@@ -46,6 +46,7 @@ function check(P, D) {
   { const i = D.daeunChange ? D.daeunChange.i - 1 : D.daeunNow; [["a", i], ["b", i + 1]].forEach(([k, n]) => { const w = D.daeun[n].ko; if (P.daeun && !strip(P.daeun[k]).includes(w)) e(`daeun.${k} 는 ${w} 대운 이야기여야 하는데 '${w}'가 없음`); }); }
   if (D.input.age2027 >= 60 && /이직|승진|윗사람/.test(all)) e("예순이 넘은 손님인데 이직·승진·윗사람 이야기가 있음");
   (D.natalChung || []).length && !D.natalChung.some(x => [P.who, P.late, P.people].some(t => { const s = JSON.stringify(t || ""); return s.split(/[.]\s?/).some(l => l.includes(x.aAnimal) && l.includes(x.bAnimal) && /부딪/.test(l)); })) && e("타고난 글자끼리 부딪히는 짝(natalChung)을 글에 쓰지 않음: " + D.natalChung.map(x => x.aAnimal + "-" + x.bAnimal).join(", "));
+  [["배움", /배(움|우(?!자)|워|운)/g], ["솜씨", /솜씨/g], ["매듭", /매듭/g], ["밑천", /밑천/g]].forEach(([w, r]) => { const n = (all.match(r) || []).length; if (n > 15) e(`"${w}"이 ${n}번 나옴(책 전체 15번까지)`); });
   // 미룸 달을 좋다고 권하지 않기: months.N 본문에 계약·이사 권유가 있는데 표가 미룸이면
   D.months.forEach(m => { const t = P.months && P.months[m.mon] ? strip(P.months[m.mon].head + P.months[m.mon].body) : "";
     if (m.mk.계약 === "미룸" && /계약하기 좋|계약에 좋|계약서를 쓰기 좋/.test(t)) e(`months.${m.mon} 표는 계약 미룸인데 계약을 권함`);
