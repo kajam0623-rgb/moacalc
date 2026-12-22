@@ -98,7 +98,7 @@ function render(D, P, opt = {}) {
   out.push(page("cover", `<div class="in"><div class="top">동네보살 · 2027 신년 사주 책</div><h1>${web ? `<span class="ln">${name} 님의</span><span class="ln"><em>정미년</em>,</span><span class="ln">열두 달 지도</span>` : `${name} 님의<br><em>정미년</em>,<br>열두 달 지도`}</h1><div class="sub">${esc(P.cover.sub)}</div><div class="yr">丁未</div>
    <img class="art" src="${asset}/bosal/newyear.webp" alt=""><div class="who2"><b>${name} 님</b>${bstr}<br>${gzline}</div>${opt.sample ? `<div class="note">상품 견본입니다. 예시 인물의 가상 정보로 만들었습니다.</div>` : ""}</div>`));
   // 2 차례
-  const toc = [["한 장 요약", "한 장 요약", "올해를 한 문장으로, 힘이 실리는 달과 쉬어 갈 달"], ["나라는 사람", "나라는 사람", P.who.title], ["여덟 글자 지도", "여덟 글자 지도", "사주 원국, 오행, 숨어 있는 글자까지"], ["2027년이 나에게 오는 방식", "2027년이 나에게 오는 방식", "정미년과 내 사주가 만나는 곳"],
+  const toc = [["한 장 요약", "한 장 요약", "올해를 한 문장으로, 힘이 실리는 달과 쉬어 갈 달"], ["나라는 사람", "나라는 사람", P.who.title], ["이럴 때 나는", "이럴 때 나는", "생활 속 네 장면과 바로 해 볼 것"], ["여덟 글자 지도", "여덟 글자 지도", "사주 원국, 오행, 숨어 있는 글자까지"], ["2027년이 나에게 오는 방식", "2027년이 나에게 오는 방식", "정미년과 내 사주가 만나는 곳"], ["올해 실천표", "올해 실천표", "작년과 달라지는 점, 미룰 일, 철마다 할 일"],
     ["10년 흐름", D.daeunChange ? "10년 흐름이 바뀝니다" : "지금의 10년 흐름", `${dA.ko} 대운${D.daeunChange ? "에서 " + dB.ko + " 대운으로" : ""}`], ["돈", "돈", old ? "받는 일, 내 일, 모아 둔 돈으로 나눠서" : "회사원·내 일 하는 사람·모으는 사람으로 나눠서"], ["일과 자리", "일과 자리", old ? "이어 가는 일, 쉬는 때, 새로 배우는 일" : "이직, 승진, 새로 시작하는 일"], ["연애와 결혼", "연애와 결혼", "혼자일 때, 만나는 사람이 있을 때, 결혼했을 때"],
     ...(D.input.hasTime ? [["자녀와 말년", "자녀와 말년", "태어난 시로 보는 자녀 사이와 늦은 나이"]] : []), ["가족과 사람, 몸의 리듬", "가족과 사람, 몸의 리듬", ""], ["열두 달 풀이 ①", "열두 달 풀이", "2월부터 7월까지"], ["열두 달 풀이 ②", "열두 달 풀이", "8월부터 2028년 1월까지"], ["일마다 좋은 달", "일마다 좋은 달", "계약, 이사, 공부, 만남, 큰 지출, 건강검진"], ["달마다 고르면 좋은 날", "달마다 고르면 좋은 날", "약속·계약·면접을 잡을 날 36일"], ["나의 2027 계획표", "나의 2027 계획표", "직접 적어 넣는 쪽"], ["곁에 두면 좋은 것", "곁에 두면 좋은 것, 그리고 2028년", ""]];
   out.push(page("", `${run("차례")}<div class="sec">CONTENTS</div><h2>이 책의 차례</h2><p class="lead">처음부터 읽어도 되고, 궁금한 ${web ? "곳부터 눌러" : "쪽부터 펴"}도 됩니다. ${web ? at("한 장 요약") : at("한 장 요약") + " 한 장 요약"}만 먼저 보셔도 한 해의 줄기는 잡혀요.</p>
@@ -116,6 +116,9 @@ function render(D, P, opt = {}) {
   out.push(page("", `${run("나라는 사람")}<div class="sec">WHO YOU ARE</div><h2>${esc(P.who.title)}</h2>${iljuImg}<p class="lead">${esc(P.who.lead)}</p>
    ${P.who.secs.map(s => `<h3>${esc(s.h)}</h3><p>${esc(s.p)}</p>`).join("")}
    <div class="panel"><h4 style="margin-top:0">숫자로 본 ${name} 님</h4><p class="small" style="margin:0;color:var(--ink)">${esc(P.who.box)}</p></div>${foot()}`));
+  // 이럴 때 나는
+  out.push(page("", `${run("이럴 때 나는")}<div class="sec">EVERYDAY ME</div><h2>이럴 때 나는</h2><p class="lead">${esc(P.me.lead)}</p>
+   ${P.me.scenes.map(s => `<h3>${esc(s.h)}</h3><p>${esc(s.p)}</p><div class="panel"><p style="margin:0"><b>이렇게 해 보세요.</b> ${esc(s.do)}</p></div>`).join("")}${foot()}`));
   // 5 여덟 글자
   const cols = ["시", "일", "월", "연"].map(pil);
   const cell = (x, f) => x ? f(x) : `<td>모름</td>`;
@@ -139,6 +142,10 @@ function render(D, P, opt = {}) {
    <div class="rule"></div><h3>그래서 2027년은 이런 해예요</h3>${T("", [["잘 풀리는 쪽", P.year.good], ["마음 쓸 쪽", P.year.care], ["한 문장으로", P.year.one]])}
    <div class="panel" style="margin-top:5mm"><h4 style="margin-top:0">달력으로 보면</h4><p class="small" style="margin:0;color:var(--ink)">입춘 <b>${D.y2027.ipchun.replace(/^2027년 /, "")}</b>에 정미년이 열리고, 설날은 2월 7일입니다. 2027년 1월은 아직 2026 병오년의 끝자락이라, 새해 계획은 입춘 무렵에 세우면 이 책의 흐름과 맞아요.</p></div>
    ${deco("lantern", "position:absolute;right:16mm;bottom:16mm;height:42mm")}${foot()}`));
+  // 올해 실천표
+  out.push(page("", `${run("올해 실천표")}<div class="sec">TO DO</div><h2>올해 실천표</h2><h3>2026년과 달라지는 점</h3><p>${esc(P.act.last)}</p>
+   <h3>미루면 좋은 일 세 가지</h3>${P.act.hold.map((x, i) => `<p><b>${i + 1}. ${esc(x.b)}</b> ${esc(x.p)}</p>`).join("")}
+   <div class="rule"></div><h3>철마다 할 일</h3>${T("", ["봄 (2~4월)", "여름 (5~7월)", "가을 (8~10월)", "겨울 (11~1월)"].map((s, i) => [s, P.act.quarters[i]]))}<p class="small" style="margin-top:2mm">날짜는 ${at("달마다 고르면 좋은 날")}에서 그 일과 맞는 날로 골랐어요. 그날이 어려우면 앞뒤로 옮기셔도 됩니다.</p>${foot()}`));
   // 7 대운
   const dRow = (k, l) => `<tr><td>${l}</td><td>${dA[k]}</td><td><b>${dB[k]}</b></td></tr>`;
   out.push(page("", `${run("10년 흐름")}<div class="sec">THE TEN-YEAR FLOW</div><h2>${D.daeunChange ? `${D.daeunChange.date.replace(/^(\d+)-0?(\d+)-0?(\d+)$/, "$1년 $2월 $3일")},<br>10년 흐름이 바뀝니다` : "지금의 10년,<br>그리고 다음 10년"}</h2><p class="lead">${esc(P.daeun.lead)}</p>${dchart}
