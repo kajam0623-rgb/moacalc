@@ -93,13 +93,13 @@ function render(D, P, opt = {}) {
   const bosal = (f, st) => `<img src="${asset}/bosal/${f}.webp" alt="" style="${st}">`;
   const deco = (f, st) => bosal(f, st).replace("<img ", `<img class="art deco" `);
   const iljuImg = (() => { const f = path.join(__dirname, "../../img/ilju", (opt.iljuSlug || "") + "-1.webp"); return opt.iljuSlug && fs.existsSync(f) ? `<img class="side" src="${asset}/ilju/${opt.iljuSlug}-1.webp" alt="" style="width:56mm">` : ""; })();
-  const out = [];
+  const out = [], old = D.input.age2027 >= 60;
   // 1 표지
-  out.push(page("cover", `<div class="in"><div class="top">동네보살 · 2027 신년 사주 책</div><h1>${name} 님의<br><em>정미년</em>,<br>열두 달 지도</h1><div class="sub">${esc(P.cover.sub)}</div><div class="yr">丁未</div>
+  out.push(page("cover", `<div class="in"><div class="top">동네보살 · 2027 신년 사주 책</div><h1>${web ? `<span class="ln">${name} 님의</span><span class="ln"><em>정미년</em>,</span><span class="ln">열두 달 지도</span>` : `${name} 님의<br><em>정미년</em>,<br>열두 달 지도`}</h1><div class="sub">${esc(P.cover.sub)}</div><div class="yr">丁未</div>
    <img class="art" src="${asset}/bosal/newyear.webp" alt=""><div class="who2"><b>${name} 님</b>${bstr}<br>${gzline}</div>${opt.sample ? `<div class="note">상품 견본입니다. 예시 인물의 가상 정보로 만들었습니다.</div>` : ""}</div>`));
   // 2 차례
   const toc = [["한 장 요약", "한 장 요약", "올해를 한 문장으로, 힘이 실리는 달과 쉬어 갈 달"], ["나라는 사람", "나라는 사람", P.who.title], ["여덟 글자 지도", "여덟 글자 지도", "사주 원국, 오행, 숨어 있는 글자까지"], ["2027년이 나에게 오는 방식", "2027년이 나에게 오는 방식", "정미년과 내 사주가 만나는 곳"],
-    ["10년 흐름", D.daeunChange ? "10년 흐름이 바뀝니다" : "지금의 10년 흐름", `${dA.ko} 대운${D.daeunChange ? "에서 " + dB.ko + " 대운으로" : ""}`], ["돈", "돈", "회사원·내 일 하는 사람·모으는 사람으로 나눠서"], ["일과 자리", "일과 자리", "이직, 승진, 새로 시작하는 일"], ["연애와 결혼", "연애와 결혼", "혼자일 때, 만나는 사람이 있을 때, 결혼했을 때"],
+    ["10년 흐름", D.daeunChange ? "10년 흐름이 바뀝니다" : "지금의 10년 흐름", `${dA.ko} 대운${D.daeunChange ? "에서 " + dB.ko + " 대운으로" : ""}`], ["돈", "돈", old ? "받는 일, 내 일, 모아 둔 돈으로 나눠서" : "회사원·내 일 하는 사람·모으는 사람으로 나눠서"], ["일과 자리", "일과 자리", old ? "이어 가는 일, 쉬는 때, 새로 배우는 일" : "이직, 승진, 새로 시작하는 일"], ["연애와 결혼", "연애와 결혼", "혼자일 때, 만나는 사람이 있을 때, 결혼했을 때"],
     ...(D.input.hasTime ? [["자녀와 말년", "자녀와 말년", "태어난 시로 보는 자녀 사이와 늦은 나이"]] : []), ["가족과 사람, 몸의 리듬", "가족과 사람, 몸의 리듬", ""], ["열두 달 풀이 ①", "열두 달 풀이", "2월부터 7월까지"], ["열두 달 풀이 ②", "열두 달 풀이", "8월부터 2028년 1월까지"], ["일마다 좋은 달", "일마다 좋은 달", "계약, 이사, 공부, 만남, 큰 지출, 건강검진"], ["달마다 고르면 좋은 날", "달마다 고르면 좋은 날", "약속·계약·면접을 잡을 날 36일"], ["나의 2027 계획표", "나의 2027 계획표", "직접 적어 넣는 쪽"], ["곁에 두면 좋은 것", "곁에 두면 좋은 것, 그리고 2028년", ""]];
   out.push(page("", `${run("차례")}<div class="sec">CONTENTS</div><h2>이 책의 차례</h2><p class="lead">처음부터 읽어도 되고, 궁금한 ${web ? "곳부터 눌러" : "쪽부터 펴"}도 됩니다. ${web ? at("한 장 요약") : at("한 장 요약") + " 한 장 요약"}만 먼저 보셔도 한 해의 줄기는 잡혀요.</p>
    ${web ? `<nav class="toc">${toc.map(([n, a], i) => `<a href="#${n.replace(/[ ,]+/g, "-")}"><span>${i + 1}</span>${a}${/[①②]/.test(n) ? " " + n.slice(-1) : ""}</a>`).join("")}</nav>` : `<table class="gd toc"><tbody>${toc.map(([n, a, b]) => `<tr><th style="width:14mm">${ref(n)}</th><td style="width:62mm"><b>${a}</b></td><td class="small">${esc(b)}</td></tr>`).join("")}</tbody></table>`}
@@ -149,12 +149,12 @@ function render(D, P, opt = {}) {
   out.push(page("", `${run("돈")}<div class="sec">MONEY</div><h2>${esc(P.money.title)}</h2><p class="lead">${esc(P.money.lead)}</p>
    <div class="cols"><div><h3 style="margin-top:0">돈이 들어오는 길</h3>${P.money.ins.map(r => `<p><b>${esc(r.b)}</b> ${esc(r.p)}</p>`).join("")}</div>
    <div><h3 style="margin-top:0">2027년 돈의 달</h3><table><tbody>${moneyM.map(m => mrow(m, (P.money.months || {})[m.mon] || "", moneyTags(m))).join("")}</tbody></table></div></div>
-   <div class="rule"></div><h3>내 상황에 맞춰 읽기</h3>${T("", [["회사에 다닌다면", P.money.cases[0]], ["내 일을 한다면", P.money.cases[1]], ["모으고 불린다면", P.money.cases[2]]])}
+   <div class="rule"></div><h3>내 상황에 맞춰 읽기</h3>${T("", [[old ? "받는 일이 있다면" : "회사에 다닌다면", P.money.cases[0]], ["내 일을 한다면", P.money.cases[1]], [old ? "모아 둔 돈을 지킨다면" : "모으고 불린다면", P.money.cases[2]]])}
    <div class="panel"><h4 style="margin-top:0">올해의 돈 습관 하나</h4><p style="margin:0">${esc(P.money.habit)}</p></div>${foot()}`));
   // 9 일
   out.push(page("", `${run("일과 자리")}<div class="sec">WORK</div><h2>${esc(P.work.title)}</h2><p class="lead">${esc(P.work.lead)}</p><h3>일의 흐름</h3>
    <table><tbody>${P.work.flow.map(f => `<tr><th style="width:24mm">${esc(f.m)}</th><td>${esc(f.p)}</td></tr>`).join("")}</tbody></table>
-   <div class="rule"></div><h3>내 상황에 맞춰 읽기</h3>${T("", [["옮길까 고민 중이라면", P.work.cases[0]], ["지금 자리에서 오르고 싶다면", P.work.cases[1]], ["새로 시작한다면", P.work.cases[2]]])}
+   <div class="rule"></div><h3>내 상황에 맞춰 읽기</h3>${T("", [[old ? "일을 이어 간다면" : "옮길까 고민 중이라면", P.work.cases[0]], [old ? "쉬고 있다면" : "지금 자리에서 오르고 싶다면", P.work.cases[1]], [old ? "새로 배우거나 시작한다면" : "새로 시작한다면", P.work.cases[2]]])}
    <div class="panel"><h4 style="margin-top:0">잘 맞는 일의 모양</h4><p style="margin:0">${esc(P.work.fit)}</p></div>${foot()}`));
   // 10 연애
   out.push(page("", `${run("연애와 결혼")}<div class="sec">LOVE</div><h2>${esc(P.love.title)}</h2><p class="lead">${esc(P.love.lead)}</p>
@@ -165,7 +165,7 @@ function render(D, P, opt = {}) {
   // 자녀와 말년(태어난 시를 알 때만)
   if (D.input.hasTime) { const h = pil("시"), hm = D.months.map(m => [m, m.rel.filter(r => r.col === "시").map(r => r.r)]).filter(x => x[1].length);
     out.push(page("", `${run("자녀와 말년")}<div class="sec">CHILDREN &amp; LATER YEARS</div><h2>${esc(P.late.title)}</h2><p class="lead">${esc(P.late.lead)}</p>
-   <h3>자녀와 나</h3>${P.late.child.map(p => `<p>${esc(p)}</p>`).join("")}<h3>나의 말년</h3>${P.late.later.map(p => `<p>${esc(p)}</p>`).join("")}
+   <h3>자녀와 나</h3>${P.late.child.map(p => `<p>${esc(p)}</p>`).join("")}<h3>${old ? "앞으로의 나날" : "나의 말년"}</h3>${P.late.later.map(p => `<p>${esc(p)}</p>`).join("")}
    ${hm.length ? `<h3>2027년, 자녀·후배와의 달</h3><table><tbody>${hm.map(([m, r]) => mrow(m, r.includes("충") ? "태어난 시의 " + m.rel.find(x => x.col === "시").animal + "와 부딪히는 달. 일정과 말을 넉넉하게" : "태어난 시와 손잡는 달. 이야기 나누기 좋은 달", r)).join("")}</tbody></table>` : ""}
    <div class="panel" style="margin-top:5mm"><h4 style="margin-top:0">이렇게 해 보세요</h4><p style="margin:0">${esc(P.late.tip)}</p></div>${foot()}`)); }
   // 11 사람·몸
@@ -189,7 +189,7 @@ function render(D, P, opt = {}) {
    <div><h3 style="margin-top:0">${esc(P.plan.prepH)}</h3>${P.plan.prep.map(x => web ? `<label class="ck"><input type="checkbox">${esc(x)}</label>` : `<p><span class="chk"></span>${esc(x)}</p>`).join("")}${bosal("scroll", "height:38mm;margin:4mm 0 0 auto")}</div></div>${foot()}`));
   // 15 좋은 날
   out.push(page("", `${run("달마다 고르면 좋은 날")}<div class="sec">GOOD DAYS</div><h2>달마다 고르면 좋은 날</h2><p class="lead">중요한 약속, 계약, 면접, 고백처럼 날을 고를 수 있는 일이 있다면 이 날들 가운데서 골라 보세요. 그 달 안에서 ${name} 님에게 가장 반가운 날 셋을 뽑았어요.</p>
-   <p class="small">사주의 달은 절기에 바뀌어서, 예를 들어 3월은 3월 6일 경칩부터 4월 4일까지예요. 그래서 3월 칸에 4월 초 날짜가 들어 있기도 합니다.</p>
+   <p class="small">사주의 달은 절기에 바뀌어서, 예를 들어 3월은 3월 6일 경칩부터 4월 4일까지예요. 그래서 3월 칸에 4월 초 날짜가 들어 있기도 합니다. 주말과 공휴일에는 관공서와 은행이 쉬니, 서류 일은 앞 평일에 챙겨 두세요.</p>
    <table class="gd days"><thead><tr><th style="width:16mm">달</th><th colspan="3">고른 날 (날짜 순)</th></tr></thead><tbody>${D.months.map(m => `<tr><th>${m.mon}월</th>${m.goodDays.map(g => `<td><b>${g.md}</b> (${g.w}) <span class="small">${g.ko}일</span><br><span class="small">${g.use}</span></td>`).join("")}</tr>`).join("")}</tbody></table>
    <div class="cols" style="margin-top:4mm"><div><h4>어떻게 뽑았나</h4><p class="small" style="color:var(--ink)">날마다 바뀌는 그날의 글자(일진)가 ${name} 님에게 어떤 뜻인지, 필요한 기운이 드는지, 태어난 날 글자와 합이 걸리는지로 점수를 매겼어요. 태어난 날 글자와 부딪히는 날, 비어 있는 자리(공망)의 날은 뺐습니다. 동네보살 <b>오늘의 운세</b>와 같은 계산이에요.</p></div>
    <div><h4>날 이름 읽는 법</h4><p class="small" style="color:var(--ink)"><b>문서·공부·부탁</b>: 배움의 기운이 드는 날. <b>사람·발표·만남</b>: 태어난 날 글자와 묶이는 날. <b>관계·약속</b>: 태어난 날 글자와 짝이 맞는 날. <b>돈·정산</b>, <b>일·평가</b>, <b>발표·표현</b>은 그날 글자의 뜻을 따랐어요.</p></div></div>${foot()}`));
@@ -206,7 +206,7 @@ function render(D, P, opt = {}) {
    ${opt.sample ? bosal("bow", "height:40mm;margin:4mm auto 0") : `<div class="panel" style="margin-top:5mm"><h4 style="margin-top:0">후기 남기고 한 분 더 받기</h4><p class="small" style="margin:0;color:var(--ink)">${web ? `<a href="https://dongnebosal.com/review/">dongnebosal.com/review</a>` : "dongnebosal.com/review"} 에 후기를 남겨 주시면 별점이나 내용과 상관없이 가족·친구 한 분의 책을 무료로 만들어 드려요.</p></div>`}<div class="rule"></div><h4>계산과 풀이의 근거</h4><p class="small">사주 여덟 글자, 대운, 달마다 글자는 동네보살 만세력으로 계산했습니다. 절기는 천문 계산으로 태양의 위치를 구해 분 단위까지 정하고, 태어난 곳의 경도와 당시 한국 표준시·서머타임을 반영했어요. 십성, 합·충, 공망은 전통 명리의 일반적인 표를 따랐습니다. 같은 생년월일시면 언제 계산해도 같은 값이 나옵니다. 운세는 참고용이며 돈·건강·관계에 관한 판단은 본인에게 있습니다.</p>${foot("dongnebosal.com" + (opt.sample ? " · 상품 견본(예시 인물)" : ""))}`));
   if (web) return `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${name} 님의 2027 정미년 · 동네보살</title>
 <meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><meta property="og:title" content="2027 신년 사주 책이 도착했어요"><meta property="og:description" content="동네보살이 만든 한 분만을 위한 책이에요."><meta property="og:image" content="https://dongnebosal.com/img/og.jpg">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&family=Noto+Serif+KR:wght@900&display=swap" rel="stylesheet"><style>${WEB.CSS}</style></head><body><header class="bar"><div><a href="#차례">차례</a><button type="button" id="fs">글자 크기</button></div></header>${out.join("\n")}<script>${WEB.JS}</script></body></html>`;
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&family=Noto+Serif+KR:wght@900&display=swap" rel="stylesheet"><style>${WEB.CSS}</style><script>${WEB.HEAD}</script></head><body><header class="bar"><div><a href="#차례">차례</a><button type="button" id="fs">글자 크기</button></div></header>${out.join("\n")}<script>${WEB.JS}</script></body></html>`;
   return `<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>${name} 님의 2027 정미년 · 동네보살 신년 사주 책</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@500;700;900&display=block" rel="stylesheet"><style>${CSS}</style></head><body>${out.join("\n")}${PAGINATE}</body></html>`;
 }

@@ -42,8 +42,10 @@ function check(P, D) {
   [...D.pick.best, ...D.pick.rest].forEach(n => { if (!new RegExp("(^|[^0-9])" + n + "(월|·)").test(sq)) e(`summary.quote 에 ${n}월이 없음(힘·쉼 달은 모두 담기)`); });
   if (D.input.sj && /\d시|\d{1,2}:\d\d에 태어/.test(JSON.stringify(P).replace(/\d+시간/g, ""))) e("시진만 고른 손님인데 몇 시라고 씀");
   { const mx = Math.max(...D.months.map(m => m.score)); D.months.forEach(m => { const t = P.months && P.months[m.mon] ? strip(P.months[m.mon].head) : ""; if (m.score < mx && /힘이? 가장|가장 힘/.test(t)) e(`months.${m.mon} 점수가 가장 높은 달이 아닌데 '가장 힘' 이라고 씀`); }); }
-  [["work.cases", 0, /옮|이직|새 자리|제안/], ["work.cases", 2, /시작|새 일|창업|내놓|열/]].forEach(([k, i, r]) => { const t = strip((get(k) || [])[i] || ""); if (!r.test(t)) e(`${k} ${i + 1}번째가 제목(${i ? "새로 시작한다면" : "옮길까 고민 중이라면"})과 맞지 않음`); });
+  [["work.cases", 0, D.input.age2027 >= 60 ? /./ : /옮|이직|새 자리|제안/], ["work.cases", 2, /시작|새 일|창업|내놓|열/]].forEach(([k, i, r]) => { const t = strip((get(k) || [])[i] || ""); if (!r.test(t)) e(`${k} ${i + 1}번째가 제목(${i ? "새로 시작한다면" : "옮길까 고민 중이라면"})과 맞지 않음`); });
   { const i = D.daeunChange ? D.daeunChange.i - 1 : D.daeunNow; [["a", i], ["b", i + 1]].forEach(([k, n]) => { const w = D.daeun[n].ko; if (P.daeun && !strip(P.daeun[k]).includes(w)) e(`daeun.${k} 는 ${w} 대운 이야기여야 하는데 '${w}'가 없음`); }); }
+  if (D.input.age2027 >= 60 && /이직|승진|윗사람/.test(all)) e("예순이 넘은 손님인데 이직·승진·윗사람 이야기가 있음");
+  (D.natalChung || []).length && !D.natalChung.some(x => [P.who, P.late, P.people].some(t => { const s = JSON.stringify(t || ""); return s.split(/[.]\s?/).some(l => l.includes(x.aAnimal) && l.includes(x.bAnimal) && /부딪/.test(l)); })) && e("타고난 글자끼리 부딪히는 짝(natalChung)을 글에 쓰지 않음: " + D.natalChung.map(x => x.aAnimal + "-" + x.bAnimal).join(", "));
   // 미룸 달을 좋다고 권하지 않기: months.N 본문에 계약·이사 권유가 있는데 표가 미룸이면
   D.months.forEach(m => { const t = P.months && P.months[m.mon] ? strip(P.months[m.mon].head + P.months[m.mon].body) : "";
     if (m.mk.계약 === "미룸" && /계약하기 좋|계약에 좋|계약서를 쓰기 좋/.test(t)) e(`months.${m.mon} 표는 계약 미룸인데 계약을 권함`);

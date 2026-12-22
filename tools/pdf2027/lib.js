@@ -84,6 +84,7 @@ function compute(inp) {
     input: { ...inp, male, hasTime: hasT, corrMin: corr, age2027: 2027 - y },
     pillars: cols.map(([k, x]) => ({ k, ...gz(x), elS: EL[E.SJ_ES[x.s]], elB: EL[E.SJ_EB[x.b]], tgS: k === "일" ? "나" : tg(x.s), tgB: tgb(x.b), hidden: (E.SJ_JJG[x.b] || []).map(z => S[z[0]] + "(" + tg(z[0]) + ")") })),
     ilju: { ko: S[ds] + B[db], han: SH[ds] + BH[db], stemEl: EL[E.SJ_ES[ds]], branchAnimal: ANIMAL[db] },
+    natalChung: cols.flatMap(([a, x], i) => cols.slice(i + 1).filter(([, y]) => (x.b - y.b + 12) % 12 === 6).map(([b, y]) => ({ a, aAnimal: ANIMAL[x.b], b, bAnimal: ANIMAL[y.b] }))),
     ohaeng: cnt, groups: grp, pct, hiddenLove: hidden.filter(x => x.grp === loveG && cols.find(c => c[0] === x.col)),
     strength: { ratio: Math.round(st.ratio * 1000) / 10, strong: st.strong, yong, yong2, yongKo: ELKO[yong], yong2Ko: ELKO[yong2] },
     gyeok: E.SJ_GYEOK[tgb(p.m.b)], sinsal: E.sjSinsal(p), gong: gong.map(b => ({ ko: B[b], animal: ANIMAL[b] })),
