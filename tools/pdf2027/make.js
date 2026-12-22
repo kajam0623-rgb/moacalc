@@ -58,4 +58,5 @@ if (over.length < 17 || bad.length || broken !== 0) { say("넘침·그림 문제
 const pdf = path.join(dir, "book.pdf");
 execFileSync(CHROME, ["--headless=new", "--disable-gpu", "--allow-file-access-from-files", "--no-pdf-header-footer", "--virtual-time-budget=20000", "--run-all-compositor-stages-before-draw", "--print-to-pdf=" + pdf, url], { stdio: "ignore" });
 say("PDF: " + pdf + " (" + Math.round(fs.statSync(pdf).size / 1024) + "KB)");
+say(execFileSync("py", ["-W", "ignore", path.join(__dirname, "files.py"), dir], { encoding: "utf8", env: { ...process.env, PYTHONUTF8: "1" } }).trim());
 fs.writeFileSync(path.join(dir, "report.txt"), log.join("\n"));

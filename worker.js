@@ -27,6 +27,8 @@ export default {
     if (pathname === "/api/seats") return seats(req);
     if (pathname === "/api/order") return req.method === "POST" ? orderMake(req, env) : new Response(null, { status: 405 });
     if (pathname === "/api/review") return req.method === "POST" ? reviewMake(req, env) : req.method === "GET" ? reviewList(env) : new Response(null, { status: 405 });
+    const bf = /^\/book\/([\w-]{22})\/(book\.pdf|\d\d\.jpg)$/.exec(pathname);
+    if (bf) return bookFile(env, bf[1], bf[2], new URL(req.url).searchParams.has("dl"));
     if (pathname.startsWith("/book/")) return book(env, pathname.slice(6));
     if (pathname === "/admin") return admin(req, env);
     if (pathname === "/namematch.html") return namematch(req, env);
@@ -57,12 +59,27 @@ export default {
     try { await env.DB.prepare("DELETE FROM errors WHERE day < ?").bind(kstDay(30)).run(); } catch {}
     try { await env.DB.prepare("UPDATE orders SET email = '', data = '' WHERE day < ? AND email != ''").bind(kstDay(30)).run(); } catch {}
     try { await env.DB.prepare("UPDATE reviews SET email = '', extra = '' WHERE day < ? AND email != ''").bind(kstDay(60)).run(); } catch {}
-    try { await env.DB.prepare("DELETE FROM books WHERE until < ?").bind(kstDay()).run(); } catch {}
+    try { // 저장용 파일(R2)을 먼저 지우고 책을 지운다
+      for (const { id } of (await env.DB.prepare("SELECT id FROM books WHERE until < ?").bind(kstDay()).all()).results) {
+        const l = await env.BOOKS.list({ prefix: id + "/" }); if (l.objects.length) await env.BOOKS.delete(l.objects.map(o => o.key));
+        await env.DB.prepare("DELETE FROM books WHERE id = ?").bind(id).run();
+      }
+    } catch {}
     try { await indexNowDaily(env); } catch {}
   },
 };
 
 // 2027 책 웹 판. 이름·생년월일이 들어 있어 열쇠를 모르면 못 열고, 검색·중간 저장·주소 흘림을 막는다. gz 는 HTML 을 gzip+base64 한 글
+// 책에서 저장하는 파일: PDF 는 내려받기, 이미지는 ?dl 이면 내려받기. 책이 살아 있을 때만 준다
+async function bookFile(env, id, name, dl) {
+  const H = { "x-robots-tag": "noindex, nofollow, noarchive", "cache-control": "private, max-age=600", "referrer-policy": "no-referrer", "x-content-type-options": "nosniff" };
+  let f = null;
+  try { if (await env.DB.prepare("SELECT 1 FROM books WHERE id = ? AND until >= ?").bind(id, kstDay()).first()) f = await env.BOOKS.get(id + "/" + name); } catch {}
+  if (!f) return new Response("파일을 찾지 못했어요.", { status: 404, headers: { ...H, "cache-control": "no-store", "content-type": "text/plain; charset=utf-8" } });
+  const pdf = name === "book.pdf";
+  if (pdf || dl) H["content-disposition"] = "attachment; filename*=UTF-8''" + encodeURIComponent("2027-신년사주책" + (pdf ? ".pdf" : "-" + name));
+  return new Response(f.body, { headers: { ...H, "content-type": pdf ? "application/pdf" : "image/jpeg", "content-length": String(f.size) } });
+}
 async function book(env, id) {
   const H = { "content-type": "text/html; charset=utf-8", "x-robots-tag": "noindex, nofollow, noarchive", "cache-control": "private, no-store", "referrer-policy": "no-referrer" };
   let row = null;

@@ -6,6 +6,8 @@
   "d1_databases": [
     { "binding": "DB", "database_name": "dongnebosal-stats", "database_id": "dfa75c93-71dc-424b-b2c6-d4c36a0c02a8" }
   ],
+  // 2027 책 저장용 파일(PDF·이미지). 공개 주소 없이 Worker 만 읽는다
+  "r2_buckets": [{ "binding": "BOOKS", "bucket_name": "dongnebosal-books" }],
   // 매일 한국 시간 새벽 3시: 90일 지난 방문자 구분값 삭제
   "triggers": { "crons": ["0 18 * * *"] },
   "assets": {

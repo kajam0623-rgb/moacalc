@@ -30,7 +30,7 @@ if (cmd === "send" || cmd === "link") {
     const dir = path.join(__dirname, "pdf2027/out", p.solar + "-" + p.nm.replace(/[^\w가-힣]/g, "")), pf = path.join(dir, "prose.json"); if (fs.existsSync(pf)) a.push("--prose", pf);
     if (spawnSync("node", a, { cwd: __dirname, stdio: "inherit" }).status !== 0) throw new Error(p.nm + " PDF 만들기 실패 — 메일 안 보냄");
     pdfs.push(path.join(dir, "book.pdf")); names.push(p.nm);
-    const url = dry ? "https://dongnebosal.com/book/(시험이라 안 올림)" : require("./pdf2027/publish.js").publish(dir); links.push("--link", `${p.nm} 님 책: ${url}`); console.log(url);
+    const url = dry ? "https://dongnebosal.com/book/(시험이라 안 올림)" : (() => { const u = spawnSync("node", [path.join(__dirname, "pdf2027/publish.js"), dir], { encoding: "utf8" }); if (u.status !== 0) throw new Error(p.nm + " 책 올리기 실패 — 메일 안 보냄\n" + u.stderr); return u.stdout.trim(); })(); links.push("--link", `${p.nm} 님 책: ${url}`); console.log(url);
   }
   if (cmd === "link") process.exit(0);
   const s = spawnSync("python", [path.join(__dirname, "pdf2027/send.py"), "--to", r.email, "--names", names.join("·"), ...links, ...(dry ? ["--dry"] : []), ...pdfs], { stdio: "inherit" });
