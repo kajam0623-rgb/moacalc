@@ -24,9 +24,9 @@ if (cmd === "send") {
   for (const p of JSON.parse(r.data)) {
     const time = p.time || (p.sj ? sjTime(p, region(p)) : "");
     console.log(`${p.nm} ${p.solar} ${time || "시각 모름"}${p.sj ? " (" + p.sj + ")" : ""} ${p.g} ${p.place}`);
-    const a = ["pdf2027/make.js", "--name", p.nm, "--date", p.solar, "--g", p.g, "--region", region(p)]; if (time) a.push("--time", time); if (p.sj) a.push("--sj", p.sj);
+    const a = ["pdf2027/make.js", "--name", p.nm, "--date", p.solar, "--g", p.g, "--region", region(p)]; if (time) a.push("--time", time); if (p.sj) a.push("--sj", p.sj); if (p.cal === "lunar") a.push("--lunar", p.date + (p.leap ? "윤" : ""));
     if (spawnSync("node", a, { cwd: __dirname, stdio: "inherit" }).status !== 0) throw new Error(p.nm + " PDF 만들기 실패 — 메일 안 보냄");
-    pdfs.push(path.join(__dirname, "pdf2027/out", p.solar + "-" + p.nm.replace(/[^\w가-힣]/g, ""), "book.pdf")); names.push(p.nm);
+    const dir = path.join(__dirname, "pdf2027/out", p.solar + "-" + p.nm.replace(/[^\w가-힣]/g, "")); pdfs.push(path.join(dir, "book-phone.pdf"), path.join(dir, "book.pdf")); names.push(p.nm);
   }
   const s = spawnSync("python", [path.join(__dirname, "pdf2027/send.py"), "--to", r.email, "--names", names.join("·"), ...(dry ? ["--dry"] : []), ...pdfs], { stdio: "inherit" });
   if (s.status !== 0) throw new Error("메일 보내기 실패 — done 처리 안 함");

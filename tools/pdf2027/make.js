@@ -1,5 +1,5 @@
 /* 2027 신년 책 만들기 — 계산 → 풀이(claude -p 또는 --prose 파일) → 검사 → HTML → 넘침 검사 → PDF.
-   node tools/pdf2027/make.js --name 김지은 --date 1995-07-20 [--time 14:00] [--sj 미시] --g f [--region 부산] [--prose 풀이.json] [--sample]
+   node tools/pdf2027/make.js --name 김지은 --date 1995-07-20 [--time 14:00] [--sj 미시] [--lunar 1995-06-23] --g f [--region 부산] [--prose 풀이.json] [--sample]
    결과: tools/pdf2027/out/<날짜-이름>/ (data.json, prompt.txt, prose.json, book.html, book.pdf, report.txt)
    --prose 가 없으면 claude -p 로 풀이를 받는다(최대 3번, 검사에 걸린 것을 알려 주며 다시). --prompt-only 는 prompt.txt 까지만. */
 const fs = require("fs"), path = require("path"), { execFileSync, spawnSync } = require("child_process");
@@ -7,7 +7,7 @@ const { compute } = require("./lib.js"), { render } = require("./template.js"), 
 const A = {}; process.argv.slice(2).forEach((x, i, a) => { if (x.startsWith("--")) A[x.slice(2)] = a[i + 1] && !a[i + 1].startsWith("--") ? a[i + 1] : true; });
 if (!A.date || !A.name) { console.log("사용: --name 이름 --date YYYY-MM-DD [--time HH:MM] --g m|f [--region 서울]"); process.exit(1); }
 const CHROME = "C:/Program Files/Google/Chrome/Application/chrome.exe";
-const D = compute({ date: A.date, time: A.time === true ? "" : (A.time || ""), g: A.g || "m", region: A.region || "서울", name: A.name, ...(A.sj ? { sj: A.sj } : {}) });
+const D = compute({ date: A.date, time: A.time === true ? "" : (A.time || ""), g: A.g || "m", region: A.region || "서울", name: A.name, ...(A.sj ? { sj: A.sj } : {}) }); if (A.lunar) D.input.lunar = A.lunar; // 손님이 적은 음력 생일(윤달은 끝에 "윤")
 const dir = path.join(__dirname, "out", A.date + "-" + A.name.replace(/[^\w가-힣]/g, "")); fs.mkdirSync(dir, { recursive: true });
 fs.writeFileSync(path.join(dir, "data.json"), JSON.stringify(D, null, 1));
 const log = []; const say = m => { console.log(m); log.push(m); };
@@ -41,16 +41,20 @@ if (errs.length) { say("검사에 걸려 멈춤:\n" + errs.map(x => " - " + x).j
 // HTML → 넘침 검사 → PDF
 const asset = "file:///" + path.join(__dirname, "../../img").replace(/\\/g, "/");
 const MEASURE = `<script>document.fonts.ready.then(()=>{const o=[...document.querySelectorAll('.page')].map(p=>{const f=p.querySelector('.foot');const lim=f?f.getBoundingClientRect().top:p.getBoundingClientRect().bottom;let v=0;p.querySelectorAll('*').forEach(e=>{if(e.closest('.foot')||e.closest('.run')||e.classList.contains('art'))return;const q=e.getBoundingClientRect();if(q.height&&q.bottom>lim+1)v=Math.max(v,Math.round(q.bottom-lim))});return v});document.body.setAttribute('data-over',o.join(','));document.body.setAttribute('data-img',[...document.images].filter(i=>!i.naturalWidth).length)})</script>`;
-const html = render(D, P, { asset, iljuSlug: slug, sample: !!A.sample });
-const hf = path.join(dir, "book.html"); fs.writeFileSync(hf, html.replace("</body>", MEASURE + "</body>"));
-const url = "file:///" + hf.replace(/\\/g, "/");
-const dom = execFileSync(CHROME, ["--headless=new", "--disable-gpu", "--allow-file-access-from-files", "--virtual-time-budget=20000", "--window-size=900,1200", "--dump-dom", url], { encoding: "utf8", maxBuffer: 1 << 26 });
-const over = ((dom.match(/data-over="([^"]*)"/) || [])[1] || "").split(",").map(Number), broken = +((dom.match(/data-img="(\d+)"/) || [])[1] || -1);
-const bad = over.map((v, i) => v > 0 ? `${i + 1}쪽 ${v}px 넘침` : "").filter(Boolean);
-say(`쪽 ${over.length} · 넘침 ${bad.length ? bad.join(", ") : 0} · 깨진 그림 ${broken}`);
-fs.writeFileSync(hf, html);
-if (over.length < 17 || bad.length || broken !== 0) { say("넘침·그림 문제로 PDF 만들지 않음"); fs.writeFileSync(path.join(dir, "report.txt"), log.join("\n")); process.exit(4); }
-const pdf = path.join(dir, "book.pdf");
-execFileSync(CHROME, ["--headless=new", "--disable-gpu", "--allow-file-access-from-files", "--no-pdf-header-footer", "--virtual-time-budget=20000", "--run-all-compositor-stages-before-draw", "--print-to-pdf=" + pdf, url], { stdio: "ignore" });
-say("PDF: " + pdf + " (" + Math.round(fs.statSync(pdf).size / 1024) + "KB)");
+// A4 판(book.pdf)과 휴대폰 판(book-phone.pdf)을 같은 글로 만든다
+const build = phone => {
+  const nm = phone ? "book-phone" : "book", html = render(D, P, { asset, iljuSlug: slug, sample: !!A.sample, phone });
+  const hf = path.join(dir, nm + ".html"); fs.writeFileSync(hf, html.replace("</body>", MEASURE + "</body>"));
+  const url = "file:///" + hf.replace(/\\/g, "/");
+  const dom = execFileSync(CHROME, ["--headless=new", "--disable-gpu", "--allow-file-access-from-files", "--virtual-time-budget=20000", "--window-size=900,1200", "--dump-dom", url], { encoding: "utf8", maxBuffer: 1 << 26 });
+  const over = ((dom.match(/data-over="([^"]*)"/) || [])[1] || "").split(",").map(Number), broken = +((dom.match(/data-img="(\d+)"/) || [])[1] || -1);
+  const bad = over.map((v, i) => v > 0 ? `${i + 1}쪽 ${v}px 넘침` : "").filter(Boolean);
+  say(`${phone ? "휴대폰 판" : "A4 판"} 쪽 ${over.length} · 넘침 ${bad.length ? bad.join(", ") : 0} · 깨진 그림 ${broken}`);
+  fs.writeFileSync(hf, html);
+  if (over.length < 17 || bad.length || broken !== 0) { say("넘침·그림 문제로 PDF 만들지 않음"); fs.writeFileSync(path.join(dir, "report.txt"), log.join("\n")); process.exit(4); }
+  const pdf = path.join(dir, nm + ".pdf");
+  execFileSync(CHROME, ["--headless=new", "--disable-gpu", "--allow-file-access-from-files", "--no-pdf-header-footer", "--virtual-time-budget=20000", "--run-all-compositor-stages-before-draw", "--print-to-pdf=" + pdf, url], { stdio: "ignore" });
+  say("PDF: " + pdf + " (" + Math.round(fs.statSync(pdf).size / 1024) + "KB)");
+};
+build(false); build(true);
 fs.writeFileSync(path.join(dir, "report.txt"), log.join("\n"));

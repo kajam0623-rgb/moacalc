@@ -21,7 +21,8 @@ m.set_content(f"""안녕하세요, 동네보살입니다.
 {o.names} 님, 주문해 주셔서 고맙습니다.
 
 2027 정미년 책을 PDF로 붙여 보내 드려요.
-3쪽 '한 장 요약'부터 보시면 한 해 흐름이 금방 잡혀요.
+휴대폰으로 보실 때는 글씨가 큰 '휴대폰용'을, 종이로 뽑으실 때는 '인쇄용'을 열어 주세요. 내용은 같아요.
+앞쪽 '한 장 요약'부터 보시면 한 해 흐름이 금방 잡혀요.
 뒤쪽 '달마다 고르면 좋은 날'에는 약속·계약·면접 잡기 좋은 날 36일을 달마다 골라 두었어요.
 휴대폰에 저장해 두시고 중요한 날 정할 때 한 번씩 꺼내 보세요.
 
@@ -61,7 +62,7 @@ def small(p):  # 그림을 150dpi·JPEG 75로 다시 담아 보통 절반 아래
     return d.tobytes(garbage=4, deflate=True, clean=True)
 
 for p in o.pdfs:
-    m.add_attachment(small(p), maintype="application", subtype="pdf", filename="2027-" + Path(p).parent.name.split("-", 3)[-1] + ".pdf")
+    m.add_attachment(small(p), maintype="application", subtype="pdf", filename="2027-" + Path(p).parent.name.split("-", 3)[-1] + ("-휴대폰용" if "phone" in p else "-인쇄용") + ".pdf")
 
 if o.dry:
     print(f"(시험) {o.to} 로 보낼 메일: {m['Subject']} · 첨부 {len(o.pdfs)}개 · {sum(len(a.get_content()) for a in m.iter_attachments())//1024}KB")
